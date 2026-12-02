@@ -58,13 +58,13 @@ jobs:
       - name: Fetch tpm (the tmux config runs it)
         run: git submodule update --init --depth=1 .tmux/plugins/tpm
 
-      - name: Install fish, zsh, stow and tmux (Linux)
+      - name: Install fish, zsh, stow, tmux and fzf (Linux)
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fish zsh stow tmux
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fish zsh stow tmux fzf
 
-      - name: Install fish, stow and tmux (macOS)
+      - name: Install fish, stow, tmux and fzf (macOS)
         if: runner.os == 'macOS'
-        run: brew install fish stow tmux
+        run: brew install fish stow tmux fzf
 
       - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         with:

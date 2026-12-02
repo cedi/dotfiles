@@ -45,7 +45,7 @@ in_home_t() {
 }
 
 tooldirs=""
-for t in stow fish zsh git tmux mise nvim; do
+for t in stow fish zsh git tmux mise nvim fzf oh-my-posh; do
   p="$(command -v "$t" 2>/dev/null || true)"
   [[ -n "$p" ]] && tooldirs="${tooldirs:+$tooldirs:}$(dirname "$p")"
 done
@@ -121,8 +121,9 @@ check_tmux() {
   echo "tmux"
   command -v tmux >/dev/null || { fail "tmux not installed"; return; }
   local out
+  # tpm reads TMUX_PLUGIN_MANAGER_PATH before it sets it; newer tmux logs that as 'unknown variable'. Benign.
   in_home tmux -L smoke -f "$fakehome/.tmux.conf" new-session -d -s smoke "sleep 30" >/dev/null 2>&1
-  out="$(in_home tmux -L smoke show-messages 2>&1 | grep -i -E 'unknown|invalid|error|not found|no such' || true)"
+  out="$(in_home tmux -L smoke show-messages 2>&1 | grep -i -E 'unknown|invalid|error|not found|no such' | grep -v TMUX_PLUGIN_MANAGER_PATH || true)"
   if in_home tmux -L smoke has-session -t smoke 2>/dev/null; then pass "server starts with .tmux.conf"; else fail "tmux server did not start"; fi
   if [[ -z "$out" ]]; then pass "config sourced without errors"; else fail "tmux config errors" "$out"; fi
 }
