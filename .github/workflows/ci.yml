@@ -64,6 +64,17 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fish zsh stow tmux fzf
 
+      # The hosted runner's /usr/share/zsh* fails zsh's compaudit (wrong owner or group/world-writable),
+      # so compinit aborts without a terminal to ask and compdef is never defined. A normal Ubuntu
+      # has these root-owned and 0755; restore that. Not a dotfiles problem.
+      - name: Make zsh's system directories safe for compinit (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          ls -ld /usr/share/zsh /usr/share/zsh/vendor-completions
+          sudo chown -R root:root /usr/share/zsh
+          sudo chmod -R go-w /usr/share/zsh
+          ls -ld /usr/share/zsh /usr/share/zsh/vendor-completions
+
       - name: Install fish, stow, tmux and fzf (macOS)
         if: runner.os == 'macOS'
         run: brew install fish stow tmux fzf
