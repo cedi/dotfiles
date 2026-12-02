@@ -14,7 +14,7 @@ shellcheck = "0.11.0"
 taplo = "0.10.0"
 actionlint = "1.7.12"
 gitleaks = "8.30.1"
-markdownlint-cli2 = "0.24.0"
+markdownlint-cli2 = "0.24.2"
 # Pinned to the version the theme is written for; the schema is fetched for this tag.
 oh-my-posh = "32.0.0"
 "npm:ajv-cli" = "5.0.0"
