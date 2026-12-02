@@ -41,7 +41,8 @@ BOLD='\033[1m'
 SERVER_APT_PACKAGES=(
   fish tmux stow fzf
   bat ripgrep tree
-  git neovim gnupg
+  git gnupg
+  gcc # nvim-treesitter (main) compiles its parsers; without a C compiler nvim errors on every start
   htop curl wget unzip
 )
 
@@ -197,6 +198,7 @@ ensure_dirs() {
   for dir in "$HOME/.cargo/bin" "$HOME/.local/bin"; do
     case ":$PATH:" in *":$dir:"*) ;; *) export PATH="$dir:$PATH" ;; esac
   done
+  # shellcheck disable=SC2088 # literal "~" is display text
   print_status "ok" "~/.config and ~/.local/bin exist"
 }
 
@@ -281,7 +283,13 @@ install_zoxide() {
   fi
 
   print_status "install" "Installing zoxide..."
-  curl -sS https://raw.githubusercontent.com/ajeetdsouza/zoxide/main/install.sh | bash -s -- --bin-dir "$HOME/.local/bin" 2>/dev/null
+  # Keep stderr: zoxide's installer asks the unauthenticated GitHub API for the
+  # latest release, and its rate-limit error used to vanish here, aborting the
+  # whole install (set -e) without a word.
+  if ! curl -sS https://raw.githubusercontent.com/ajeetdsouza/zoxide/main/install.sh | bash -s -- --bin-dir "$HOME/.local/bin"; then
+    print_status "error" "zoxide install failed (its installer queries the GitHub API: rate limit or a transient error? re-run in a few minutes)"
+    return 1
+  fi
   print_status "ok" "zoxide installed"
 }
 
@@ -493,6 +501,26 @@ install_stow() {
   fi
 }
 
+install_neovim() {
+  print_header "Neovim (mise)"
+
+  # Distro packages are too old for the LazyVim config (Ubuntu 24.04 ships
+  # 0.9.5, where `Lazy! sync` hangs), so the pinned version comes from the
+  # global mise config. Needs stow to have linked ~/.config/mise first.
+  if ! is_installed mise; then
+    print_status "error" "mise not installed - install binary tools first"
+    return 1
+  fi
+
+  print_status "install" "Installing neovim..."
+  if mise install neovim --yes; then
+    print_status "ok" "neovim installed"
+  else
+    print_status "error" "neovim failed to install"
+    return 1
+  fi
+}
+
 install_mise_runtimes() {
   print_header "Language Runtimes (mise)"
 
@@ -623,6 +651,7 @@ run_full() {
   install_yq
   install_delta
   install_stow
+  install_neovim
   install_mise_runtimes
   install_git_tool
   install_kubectl
@@ -643,6 +672,7 @@ run_core() {
   install_yq
   install_delta
   install_stow
+  install_neovim
   install_git_tool
   install_kubectl
   install_kubectx
@@ -659,6 +689,7 @@ run_server() {
   install_zoxide
   install_mise
   install_stow
+  install_neovim
 }
 
 run_extras() {

@@ -88,6 +88,23 @@ stow .
 
 See [windows/README.md](windows/README.md)
 
+## CI
+
+`main` is what the one-line installers download, so changes get checked before they land there. Three layers, each runnable locally:
+
+```bash
+mise run ci            # static: shellcheck, fish/zsh/bash syntax, stylua, schema checks, stow dry run, gitleaks
+mise run smoke         # behaviour: stow into an empty $HOME, start fish/zsh/bash/git/tmux/mise/nvim
+mise run e2e:linux     # the real install_linux.sh in a clean Ubuntu container (needs docker)
+mise tasks             # every individual check
+```
+
+- `ci.yml` runs the first two on every PR (smoke on Linux and macOS) and exposes one `ci` job to require in branch protection.
+- `e2e.yml` runs the Linux installer on every PR (`server` preset) and weekly for all presets, so upstream breakage shows up without a commit. The macOS installer is manual-only (`workflow_dispatch`).
+- The toolchain is pinned in `.mise.toml`, which is not symlinked (see `.stow-local-ignore`). `fish`, `zsh`, `stow` and `tmux` have no mise backend and come from apt or brew.
+- Known secret-scan findings live in `.gitleaksignore`.
+- `mise run hooks:install` turns on the pre-commit hook in `.githooks/`, which runs gitleaks on staged changes before every commit. It refuses to commit if gitleaks can't run; `git commit --no-verify` skips it.
+
 ## Structure
 
 ```
