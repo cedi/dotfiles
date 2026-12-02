@@ -36,7 +36,7 @@ jobs:
         preset: ${{ fromJSON(github.event_name == 'pull_request' && '["server"]' || '["server","core","full"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # Not `submodules: recursive`: three tracked .tmux/plugins dirs have no .gitmodules URL.
+      # Only tpm is needed (the tmux config runs it); skip the alacritty themes and update-golang.
       - name: Fetch tpm (the tmux config runs it)
         run: git submodule update --init --depth=1 .tmux/plugins/tpm
       - name: Install in a clean Ubuntu container and verify

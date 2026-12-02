@@ -13,3 +13,7 @@
 !.azure/config
 !.azure/az.completion
 .config/atuin/atuin-receipt.json
+
+# tpm clones the @plugin entries from .config/tmux/basics.conf in here; only tpm itself is a submodule
+.tmux/plugins/*
+!.tmux/plugins/tpm

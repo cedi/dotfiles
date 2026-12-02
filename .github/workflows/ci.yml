@@ -55,8 +55,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # Not `submodules: recursive`: .tmux/plugins/{tmux,tmux-sensible,vim-tmux-navigator}
-      # are tracked as submodules without a .gitmodules URL, which fails a recursive checkout.
+      # Only tpm is needed (the tmux config runs it); skip the alacritty themes and update-golang.
       - name: Fetch tpm (the tmux config runs it)
         run: git submodule update --init --depth=1 .tmux/plugins/tpm
 
