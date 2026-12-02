@@ -22,7 +22,7 @@ failures=0
 pass() { printf '  ok    %s\n' "$1"; }
 fail() {
   printf '  FAIL  %s\n' "$1"
-  [[ -n "${2:-}" ]] && printf '%s\n' "$2" | head -20 | sed 's/^/          /'
+  [[ -n "${2:-}" ]] && printf '%s\n' "$2" | head -40 | sed 's/^/          /'
   failures=$((failures + 1))
 }
 
@@ -45,7 +45,7 @@ in_home_t() {
 }
 
 tooldirs=""
-for t in stow fish zsh git tmux mise nvim; do
+for t in stow fish zsh git tmux mise nvim fzf oh-my-posh; do
   p="$(command -v "$t" 2>/dev/null || true)"
   [[ -n "$p" ]] && tooldirs="${tooldirs:+$tooldirs:}$(dirname "$p")"
 done
@@ -90,7 +90,12 @@ check_zsh() {
   if [[ $rc -eq 0 && -z "$errors" ]]; then
     pass "interactive start (zinit bootstrap)"
   else
-    fail "interactive start (rc=$rc)" "$errors"
+    # Show what the error lines alone can't: the raw output minus zinit's download progress,
+    # and which fpath directories compinit considers insecure (a common reason compdef is missing).
+    local raw audit
+    raw="$(printf '%s\n' "$out" | sed 's/\x1b\[[0-9;?]*[a-zA-Z]//g' | grep -v -E 'Cloning|OBJ:|Downloading|Compiling|Installed|#####|^[[:space:]]*$' | tail -12)"
+    audit="$(in_home zsh -f -c 'autoload -U compaudit; compaudit' 2>&1 | head -5)"
+    fail "interactive start (rc=$rc)" "$errors"$'\n'"--- raw output (tail):"$'\n'"$raw"$'\n'"--- compaudit (insecure fpath dirs):"$'\n'"${audit:-none}"
   fi
 }
 
@@ -121,8 +126,9 @@ check_tmux() {
   echo "tmux"
   command -v tmux >/dev/null || { fail "tmux not installed"; return; }
   local out
+  # tpm reads TMUX_PLUGIN_MANAGER_PATH before it sets it; newer tmux logs that as 'unknown variable'. Benign.
   in_home tmux -L smoke -f "$fakehome/.tmux.conf" new-session -d -s smoke "sleep 30" >/dev/null 2>&1
-  out="$(in_home tmux -L smoke show-messages 2>&1 | grep -i -E 'unknown|invalid|error|not found|no such' || true)"
+  out="$(in_home tmux -L smoke show-messages 2>&1 | grep -i -E 'unknown|invalid|error|not found|no such' | grep -v TMUX_PLUGIN_MANAGER_PATH || true)"
   if in_home tmux -L smoke has-session -t smoke 2>/dev/null; then pass "server starts with .tmux.conf"; else fail "tmux server did not start"; fi
   if [[ -z "$out" ]]; then pass "config sourced without errors"; else fail "tmux config errors" "$out"; fi
 }
