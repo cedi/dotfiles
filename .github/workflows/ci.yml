@@ -52,8 +52,11 @@ jobs:
         os: [ubuntu-latest, macos-latest]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          submodules: recursive # tmux plugins (tpm) are submodules
+
+      # Not `submodules: recursive`: .tmux/plugins/{tmux,tmux-sensible,vim-tmux-navigator}
+      # are tracked as submodules without a .gitmodules URL, which fails a recursive checkout.
+      - name: Fetch tpm (the tmux config runs it)
+        run: git submodule update --init --depth=1 .tmux/plugins/tpm
 
       - name: Install fish, zsh, stow and tmux (Linux)
         if: runner.os == 'Linux'
@@ -91,9 +94,9 @@ jobs:
           }
           if ($failed -gt 0) { exit 1 }
 
-  # One stable name to require in branch protection.
+  # One stable name to require in the branch ruleset; Renovate's auto-merge waits for it.
   ci:
-    name: ci
+    name: CI passed
     if: always()
     needs: [static, smoke, powershell]
     runs-on: ubuntu-latest
