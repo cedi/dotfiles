@@ -22,7 +22,7 @@ failures=0
 pass() { printf '  ok    %s\n' "$1"; }
 fail() {
   printf '  FAIL  %s\n' "$1"
-  [[ -n "${2:-}" ]] && printf '%s\n' "$2" | head -20 | sed 's/^/          /'
+  [[ -n "${2:-}" ]] && printf '%s\n' "$2" | head -40 | sed 's/^/          /'
   failures=$((failures + 1))
 }
 
@@ -90,7 +90,12 @@ check_zsh() {
   if [[ $rc -eq 0 && -z "$errors" ]]; then
     pass "interactive start (zinit bootstrap)"
   else
-    fail "interactive start (rc=$rc)" "$errors"
+    # Show what the error lines alone can't: the raw output minus zinit's download progress,
+    # and which fpath directories compinit considers insecure (a common reason compdef is missing).
+    local raw audit
+    raw="$(printf '%s\n' "$out" | sed 's/\x1b\[[0-9;?]*[a-zA-Z]//g' | grep -v -E 'Cloning|OBJ:|Downloading|Compiling|Installed|#####|^[[:space:]]*$' | tail -12)"
+    audit="$(in_home zsh -f -c 'autoload -U compaudit; compaudit' 2>&1 | head -5)"
+    fail "interactive start (rc=$rc)" "$errors"$'\n'"--- raw output (tail):"$'\n'"$raw"$'\n'"--- compaudit (insecure fpath dirs):"$'\n'"${audit:-none}"
   fi
 }
 
