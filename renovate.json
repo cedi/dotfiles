@@ -2,6 +2,86 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "config:recommended",
-    "helpers:pinGitHubActionDigests"
+    ":semanticCommits",
+    "helpers:pinGitHubActionDigests",
+    "customManagers:githubActionsVersions"
+  ],
+  "timezone": "Europe/Berlin",
+  "dependencyDashboard": true,
+  "dependencyDashboardTitle": "Dependency Dashboard",
+  "prHourlyLimit": 2,
+  "prConcurrentLimit": 8,
+  "rebaseWhen": "behind-base-branch",
+  "rangeStrategy": "bump",
+  "semanticCommitType": "chore",
+  "semanticCommitScope": "deps",
+  "labels": [
+    "dependencies"
+  ],
+  "osvVulnerabilityAlerts": true,
+  "vulnerabilityAlerts": {
+    "labels": [
+      "dependencies",
+      "security"
+    ]
+  },
+  "packageRules": [
+    {
+      "description": "Automerge digest, pin, patch, and minor updates once CI passes.",
+      "matchUpdateTypes": [
+        "digest",
+        "pin",
+        "pinDigest",
+        "patch",
+        "minor"
+      ],
+      "automerge": true,
+      "automergeType": "pr",
+      "platformAutomerge": true
+    },
+    {
+      "description": "Keep major updates explicit.",
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "automerge": false,
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Group GitHub Actions updates together.",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "groupName": "GitHub Actions",
+      "groupSlug": "github-actions",
+      "automerge": true,
+      "automergeType": "pr",
+      "platformAutomerge": true,
+      "dependencyDashboardApproval": false
+    },
+    {
+      "description": "Neovim is pinned in .mise.toml (CI smoke test) and .config/mise/config.toml (the machine); the config is written for one version, so move both at once.",
+      "matchDepNames": [
+        "neovim"
+      ],
+      "groupName": "neovim",
+      "groupSlug": "neovim"
+    },
+    {
+      "description": "Node is pinned in .mise.toml and .config/mise/config.toml; move both at once.",
+      "matchDepNames": [
+        "node"
+      ],
+      "groupName": "node",
+      "groupSlug": "node"
+    },
+    {
+      "description": "oh-my-posh in .mise.toml must stay on the version the theme is written for: its schema is fetched for that tag. A major usually deprecates theme options, so it goes through the dashboard like any other major.",
+      "matchDepNames": [
+        "oh-my-posh"
+      ],
+      "groupName": "oh-my-posh",
+      "groupSlug": "oh-my-posh"
+    }
   ]
 }
