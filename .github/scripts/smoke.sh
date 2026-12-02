@@ -74,7 +74,7 @@ check_fish() {
   # That progress output is expected; anything else on a first start is a bug.
   out="$(grep -v -E '^\s*mise ' <<<"$out" || true)"
   if [[ $rc -eq 0 && -z "$out" ]]; then pass "interactive start is silent"; else fail "interactive start (rc=$rc)" "$out"; fi
-  out="$(in_home fish -i -c 'functions -q gt; and echo loaded' 2>&1)"
+  out="$(in_home fish -i -c 'set -q DOTFILE_HOME; and functions -q fisher; and echo loaded' 2>&1)"
   if [[ "$out" == "loaded" ]]; then pass "config and functions/ are picked up"; else fail "fish did not load the stowed config" "$out"; fi
 }
 
@@ -151,7 +151,8 @@ check_nvim() {
   # First start on a new machine: bootstrap lazy.nvim, then install every plugin.
   # Mason tool downloads are cut off on exit, which is fine; they are not under test.
   out="$(in_home_t 400 nvim --headless "+Lazy! sync" +qa 2>&1)"; rc=$?
-  errors="$(printf '%s\n' "$out" | sed 's/\x1b\[[0-9;?]*[a-zA-Z]//g' | grep -A8 -E '^(Error|E[0-9]{3,4}:)|Error detected while processing|Failed to run' | head -24 || true)"
+  # Mason prints "Error in command line:" when nvim exits while it is still downloading tools.
+  errors="$(printf '%s\n' "$out" | sed 's/\x1b\[[0-9;?]*[a-zA-Z]//g' | grep -v '^Error in command line:' | grep -A8 -E '^(Error|E[0-9]{3,4}:)|Error detected while processing|Failed to run' | head -24 || true)"
   # rc 124 = timed out: no matching error line exists, so show how far it got.
   [[ $rc -ne 0 && -z "$errors" ]] && errors="$(printf '%s\n' "$out" | sed 's/\x1b\[[0-9;?]*[a-zA-Z]//g' | grep -v '^\s*$' | tail -8)"
   if [[ $rc -eq 0 && -z "$errors" ]]; then pass "plugin bootstrap and sync"; else fail "lazy sync (rc=$rc)" "$errors"; fi
