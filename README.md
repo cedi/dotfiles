@@ -99,10 +99,11 @@ mise run e2e:linux     # the real install_linux.sh in a clean Ubuntu container (
 mise tasks             # every individual check
 ```
 
-- `ci.yml` runs the first two on every PR (smoke on Linux and macOS) and exposes one `ci` job to require in branch protection.
+- `ci.yml` runs the first two on every PR (smoke on Linux and macOS) and exposes one `CI passed` job, the check the branch ruleset requires.
 - `e2e.yml` runs the Linux installer on every PR (`server` preset) and weekly for all presets, so upstream breakage shows up without a commit. The macOS installer is manual-only (`workflow_dispatch`).
 - The toolchain is pinned in `.mise.toml`, which is not symlinked (see `.stow-local-ignore`). `fish`, `zsh`, `stow` and `tmux` have no mise backend and come from apt or brew.
 - Known secret-scan findings live in `.gitleaksignore`.
+- Renovate (`renovate.json`, same setup as the other SpechtLabs repos) keeps the pinned tools and GitHub Actions current. Digest, patch and minor updates merge themselves once `CI passed` is green; majors wait for approval on the Dependency Dashboard issue. Auto-merge only waits for CI if the `CI passed` check is required in a branch ruleset, and the repo must allow auto-merge.
 - `mise run hooks:install` turns on the pre-commit hook in `.githooks/`, which runs gitleaks on staged changes before every commit. It refuses to commit if gitleaks can't run; `git commit --no-verify` skips it.
 
 ## Structure
