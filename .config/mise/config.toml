@@ -82,7 +82,7 @@ neovim = "0.12.7"     # editor (LazyVim needs a current nvim; distro packages ar
 # not worth the convenience of "latest".
 age = "1.3.1"           # encryption
 cosign = "3.1.6"        # container signing
-sops = "3.13.1"         # secret management
+sops = "3.13.3"         # secret management
 argocd = "3.6.4"        # Argo CD CLI
 helm = "4.2.1"          # k8s package manager
 helm-ls = "0.5.5"       # Helm language server
