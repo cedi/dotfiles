@@ -28,12 +28,12 @@
     "warning": "#ffb45d"
   },
   "secondary_prompt": {
-    "template": " ❯❯ ",
+    "template": " \u276f\u276f ",
     "foreground": "p:foreground",
     "background": "p:background"
   },
   "transient_prompt": {
-    "template": "({{ now | date \"15:04:05\" }}) {{ .PWD }} ❯ ",
+    "template": "({{ now | date \"15:04:05\" }}) {{ .PWD }} \u276f ",
     "foreground": "p:foreground",
     "background": "transparent"
   },
@@ -44,8 +44,9 @@
       "alignment": "left",
       "segments": [
         {
-          "properties": {
-            "cache_duration": "none"
+          "options": {},
+          "cache": {
+            "duration": "none"
           },
           "template": " {{ if .WSL }}WSL at {{ end }}{{.Icon}} \ue0b1",
           "foreground": "p:foreground-os",
@@ -54,8 +55,9 @@
           "style": "plain"
         },
         {
-          "properties": {
-            "cache_duration": "none"
+          "options": {},
+          "cache": {
+            "duration": "none"
           },
           "template": "{{ if .SSHSession }}\uf817 {{ end }}{{ .UserName }}@{{ .HostName }} ",
           "foreground": "p:foreground-session",
@@ -63,11 +65,60 @@
           "background": "p:background-session",
           "type": "session",
           "style": "powerline",
-          "foreground_templates": ["{{ if .Root }}p:admin-username{{ end }}"]
+          "foreground_templates": [
+            "{{ if .Root }}p:admin-username{{ end }}"
+          ]
         },
         {
-          "properties": {
-            "cache_duration": "none",
+          "min_width": 50,
+          "max_width": 79,
+          "options": {
+            "branch_ahead_icon": "\u2191",
+            "branch_behind_icon": "\u2193",
+            "branch_gone_icon": "\udb82\udd8e",
+            "branch_identical_icon": "\udb80\uddfc",
+            "branch_template": "{{ trunc 20 .Branch }}"
+          },
+          "cache": {
+            "duration": "none"
+          },
+          "template": " {{ .UpstreamIcon }} {{ .HEAD }}{{ if .BranchStatus }} {{ .BranchStatus }}{{ end }}{{ if .Working.Changed }}  {{ .Working.String }}{{ end }}{{ if .Staging.Changed }}  {{ .Staging.String }}{{ end }} ",
+          "foreground": "p:foreground-git",
+          "powerline_symbol": "\ue0b0",
+          "background": "p:background-git",
+          "type": "git",
+          "style": "powerline",
+          "background_templates": [
+            "{{ if or (.Working.Changed) (.Staging.Changed) }}p:background-git-dirty{{ end }}",
+            "{{ if or (gt .Ahead 0) (gt .Behind 0) }}p:background-git-unsynced{{ end }}"
+          ]
+        },
+        {
+          "max_width": 49,
+          "options": {
+            "branch_ahead_icon": "\u2191",
+            "branch_behind_icon": "\u2193",
+            "branch_gone_icon": "\udb82\udd8e",
+            "branch_identical_icon": "\udb80\uddfc",
+            "branch_template": "{{ trunc 14 .Branch }}"
+          },
+          "cache": {
+            "duration": "none"
+          },
+          "template": " {{ .HEAD }}{{ if .BranchStatus }} {{ .BranchStatus }}{{ end }}{{ if .Working.Changed }} \u25cf{{ end }}{{ if .Staging.Changed }} \u271a{{ end }} ",
+          "foreground": "p:foreground-git",
+          "powerline_symbol": "\ue0b0",
+          "background": "p:background-git",
+          "type": "git",
+          "style": "powerline",
+          "background_templates": [
+            "{{ if or (.Working.Changed) (.Staging.Changed) }}p:background-git-dirty{{ end }}",
+            "{{ if or (gt .Ahead 0) (gt .Behind 0) }}p:background-git-unsynced{{ end }}"
+          ]
+        },
+        {
+          "min_width": 100,
+          "options": {
             "mapped_locations": {
               "/": "\ueb46 ",
               "/Applications": "\ueae8 /Applications",
@@ -97,6 +148,9 @@
             "mapped_locations_enabled": true,
             "style": "mixed"
           },
+          "cache": {
+            "duration": "none"
+          },
           "template": " {{ .Path }} ",
           "foreground": "p:foreground-path",
           "powerline_symbol": "\ue0b0",
@@ -105,18 +159,66 @@
           "style": "powerline"
         },
         {
-          "properties": {
+          "min_width": 80,
+          "max_width": 99,
+          "options": {
+            "mapped_locations": {
+              "~": " ",
+              "/": " "
+            },
+            "mapped_locations_enabled": true,
+            "style": "agnoster_short",
+            "max_depth": 2,
+            "hide_root_location": true,
+            "folder_icon": "\u2026"
+          },
+          "cache": {
+            "duration": "none"
+          },
+          "template": " {{ if gt (len .Path) 30 }}\u2026{{ trunc -30 .Path }}{{ else }}{{ .Path }}{{ end }} ",
+          "foreground": "p:foreground-path",
+          "powerline_symbol": "\ue0b0",
+          "background": "p:background-path",
+          "type": "path",
+          "style": "powerline"
+        },
+        {
+          "min_width": 100,
+          "options": {
             "branch_ahead_icon": "\u2191",
             "branch_behind_icon": "\u2193",
             "branch_gone_icon": "\udb82\udd8e",
             "branch_identical_icon": "\udb80\uddfc",
-            "branch_max_length": 25,
-            "cache_duration": "none",
-            "fetch_stash_count": true,
-            "fetch_status": true,
-            "fetch_upstream_icon": true
+            "branch_template": "{{ trunc 40 .Branch }}"
+          },
+          "cache": {
+            "duration": "none"
           },
           "template": " {{ .UpstreamIcon }} {{ .HEAD }}{{if .BranchStatus }} {{ .BranchStatus }}{{ end }}{{ if .Working.Changed }} \uf044 {{ .Working.String }}{{ end }}{{ if and (.Working.Changed) (.Staging.Changed) }} |{{ end }}{{ if .Staging.Changed }} \uf046 {{ .Staging.String }}{{ end }}{{ if gt .StashCount 0 }} \uf019 {{ .StashCount }}{{ end }} ",
+          "foreground": "p:foreground-git",
+          "powerline_symbol": "\ue0b0",
+          "background": "p:background-git",
+          "type": "git",
+          "style": "powerline",
+          "background_templates": [
+            "{{ if or (.Working.Changed) (.Staging.Changed) }}p:background-git-dirty{{ end }}",
+            "{{ if or (gt .Ahead 0) (gt .Behind 0) }}p:background-git-unsynced{{ end }}"
+          ]
+        },
+        {
+          "min_width": 80,
+          "max_width": 99,
+          "options": {
+            "branch_ahead_icon": "\u2191",
+            "branch_behind_icon": "\u2193",
+            "branch_gone_icon": "\udb82\udd8e",
+            "branch_identical_icon": "\udb80\uddfc",
+            "branch_template": "{{ trunc 20 .Branch }}"
+          },
+          "cache": {
+            "duration": "none"
+          },
+          "template": " {{ .UpstreamIcon }} {{ .HEAD }}{{ if .BranchStatus }} {{ .BranchStatus }}{{ end }}{{ if .Working.Changed }}  {{ .Working.String }}{{ end }}{{ if .Staging.Changed }}  {{ .Staging.String }}{{ end }} ",
           "foreground": "p:foreground-git",
           "powerline_symbol": "\ue0b0",
           "background": "p:background-git",
@@ -132,12 +234,43 @@
     },
     {
       "type": "prompt",
+      "alignment": "left",
+      "segments": [
+        {
+          "max_width": 79,
+          "options": {
+            "mapped_locations": {
+              "~": " ",
+              "/": " "
+            },
+            "mapped_locations_enabled": true,
+            "style": "agnoster_short",
+            "max_depth": 3,
+            "hide_root_location": true,
+            "folder_icon": "\u2026"
+          },
+          "cache": {
+            "duration": "none"
+          },
+          "template": " {{ if gt (len .Path) 40 }}\u2026{{ trunc -40 .Path }}{{ else }}{{ .Path }}{{ end }} ",
+          "foreground": "p:foreground-path",
+          "powerline_symbol": "\ue0b0",
+          "background": "p:background-path",
+          "type": "path",
+          "style": "powerline"
+        }
+      ],
+      "newline": true
+    },
+    {
+      "type": "prompt",
       "alignment": "right",
       "overflow": "hide",
       "segments": [
         {
-          "properties": {
-            "cache_duration": "none"
+          "options": {},
+          "cache": {
+            "duration": "none"
           },
           "template": " \uf489 {{ .Name }} {{ if matchP \"pwsh\" .Name }}({{ replaceP \"([0-9]+).([0-9]+).([0-9]+)(.*)\" .Version \"$1.$2.$3\"}}) {{ end }}",
           "foreground": "p:foreground-shell",
@@ -148,10 +281,12 @@
           "invert_powerline": true
         },
         {
-          "properties": {
-            "cache_duration": "none",
+          "options": {
             "style": "austin",
             "threshold": 1000
+          },
+          "cache": {
+            "duration": "none"
           },
           "template": " \udb86\udd9f {{ .FormattedMs }} ",
           "foreground": "p:foreground-execution-time",
@@ -162,8 +297,9 @@
           "invert_powerline": true
         },
         {
-          "properties": {
-            "cache_duration": "none"
+          "options": {},
+          "cache": {
+            "duration": "none"
           },
           "template": " {{ if .Error }}{{ .Error }}{{ else }}{{ if eq .Type \"dotnet\" }}\ue77f{{ end }}{{ if eq .Type \"python\" }}\ue235{{ end }} {{ .Type }}{{ end }}",
           "foreground": "p:foreground-code",
@@ -174,8 +310,9 @@
           "invert_powerline": true
         },
         {
-          "properties": {
-            "cache_duration": "none"
+          "options": {},
+          "cache": {
+            "duration": "none"
           },
           "template": " \ufcd1 {{ if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }} ",
           "foreground": "p:foreground-code",
@@ -186,8 +323,9 @@
           "invert_powerline": true
         },
         {
-          "properties": {
-            "cache_duration": "none"
+          "options": {},
+          "cache": {
+            "duration": "none"
           },
           "template": " {{ if .Unsupported }}\uf071{{ else }}{{ .Full }}{{ end }} ",
           "foreground": "p:foreground-code",
@@ -198,8 +336,9 @@
           "invert_powerline": true
         },
         {
-          "properties": {
-            "cache_duration": "none"
+          "options": {},
+          "cache": {
+            "duration": "none"
           },
           "template": " {{ if .Error }}{{ .Error }}{{ else }}{{ if .Venv }}{{ .Venv }} {{ end }}{{ .Full }}{{ end }} ",
           "foreground": "p:foreground-code",
@@ -216,9 +355,11 @@
       "alignment": "left",
       "segments": [
         {
-          "properties": {
-            "always_enabled": true,
-            "cache_duration": "none"
+          "options": {
+            "always_enabled": true
+          },
+          "cache": {
+            "duration": "none"
           },
           "template": "{{ if eq .Code 0 }} \uf00c {{ else }} \uf7d3 {{ reason .Code }} ({{ .Code }}){{ end }}",
           "background": "p:background",
@@ -229,10 +370,11 @@
           ]
         },
         {
-          "properties": {
-            "cache_duration": "none"
+          "options": {},
+          "cache": {
+            "duration": "none"
           },
-          "template": "{{ if eq .Env.KUSH_ACTIVE \"1\" }}⎈ {{ end }}❯ ",
+          "template": "{{ if eq .Env.KUSH_ACTIVE \"1\" }}\u2388 {{ end }}\u276f ",
           "foreground": "p:foreground",
           "foreground_templates": [
             "{{ if and (eq .Env.KUSH_ACTIVE \"1\") (eq .Env.KUSH_ENVIRONMENT \"development\") }}p:good{{ end }}",
@@ -274,7 +416,9 @@
       "background": "p:background-code",
       "type": "az",
       "style": "powerline",
-      "tips": ["az"],
+      "tips": [
+        "az"
+      ],
       "invert_powerline": true
     }
   ],

@@ -1,0 +1,183 @@
+# ========================================
+# Repo-local mise config (CI toolchain + checks)
+# ========================================
+# Not symlinked into $HOME: listed in .stow-local-ignore.
+# `mise run ci` runs exactly what GitHub Actions runs (.github/workflows/ci.yml).
+#
+# Not installable via mise, so they must exist on the machine:
+#   fish, stow  (brew install fish stow / apt install fish stow)
+
+[tools]
+node = "24.22.3"
+jq = "1.8.2"
+shellcheck = "0.11.0"
+taplo = "0.10.0"
+actionlint = "1.7.12"
+gitleaks = "8.30.1"
+markdownlint-cli2 = "0.24.0"
+# Pinned to the version the theme is written for; the schema is fetched for this tag.
+oh-my-posh = "32.0.0"
+"npm:ajv-cli" = "5.0.0"
+stylua = "2.6.0"
+yamllint = "1.38.0"
+# The smoke test starts this nvim against the stowed config.
+neovim = "0.12.6"
+
+# ----------------------------------------
+# Checks
+# ----------------------------------------
+
+[tasks."lint:shell"]
+description = "shellcheck the install/setup scripts"
+run = "shellcheck install_linux.sh install_macos.sh setup_dock.sh setup_macos_defaults.sh .github/scripts/*.sh .githooks/pre-commit"
+
+[tasks."lint:shells"]
+description = "Syntax-check the zsh and bash dotfiles (shellcheck does not cover zsh)"
+shell = "bash -c"
+run = '''
+set -euo pipefail
+for f in .zshrc .zshenv .config/dotfiles/*.zsh; do zsh -n "$f"; done
+for f in .bashrc .bash_profile; do bash -n "$f"; done
+'''
+
+[tasks."lint:lua"]
+description = "stylua --check on the Neovim config (rules in .config/nvim/stylua.toml)"
+dir = ".config/nvim"
+run = "stylua --check ."
+
+[tasks."lint:yaml"]
+description = "yamllint the tracked YAML (relaxed: long lines only warn)"
+shell = "bash -c"
+run = "git ls-files -z '*.yml' '*.yaml' | xargs -0 yamllint -d relaxed"
+
+[tasks."lint:brew"]
+description = "Brewfiles are Ruby: they must at least parse"
+shell = "bash -c"
+run = "for f in .Brewfile .Brewfile.core .Brewfile.extras .Brewfile.vscode; do ruby -c \"$f\" >/dev/null; done"
+
+[tasks."lint:ssh"]
+description = "Parse the tracked ssh config and its fragments with `ssh -G` (never connects). NOT TESTED LOCALLY: the Celonis policy hook blocks ssh on the author's machine, so this has only run in CI"
+shell = "bash -c"
+run = '''
+set -euo pipefail
+home="$(mktemp -d)"
+trap 'rm -rf "$home"' EXIT
+# Link the repo's .ssh into a throwaway HOME so relative `Include config.d/*` resolves like it does for real.
+ln -s "$PWD/.ssh" "$home/.ssh"
+HOME="$home" ssh -G -F "$home/.ssh/config" example.com >/dev/null
+
+# Each tracked fragment must also parse on its own.
+while IFS= read -r -d '' fragment; do
+  HOME="$home" ssh -n -G -F "$PWD/$fragment" example.com >/dev/null
+done < <(git ls-files -z '.ssh/config.d/*')
+echo "ssh config OK"
+'''
+
+[tasks."lint:git"]
+description = "The tracked git config must parse"
+run = "git config --file .gitconfig --list"
+
+[tasks."lint:fish"]
+description = "Syntax-check every tracked fish file"
+shell = "bash -c"
+run = "git ls-files -z '*.fish' | xargs -0 -n1 fish --no-execute"
+
+[tasks."lint:toml"]
+description = "Syntax-check tracked TOML files"
+shell = "bash -c"
+run = "git ls-files -z '*.toml' | xargs -0 taplo check"
+
+[tasks."lint:json"]
+description = "Syntax-check tracked JSON files"
+shell = "bash -c"
+run = "git ls-files -z '*.json' | xargs -0 -n1 jq empty"
+
+[tasks."lint:md"]
+description = "markdownlint the READMEs and rules (config: .markdownlint.json; agent prompts and *.bak dirs are out of scope)"
+run = "markdownlint-cli2 README.md windows/README.md '.claude/**/*.md'"
+
+[tasks."lint:actions"]
+description = "actionlint the GitHub Actions workflows"
+run = "actionlint"
+
+[tasks."lint:omp"]
+description = "Validate the oh-my-posh theme against its schema and smoke-render it at several widths"
+shell = "bash -c"
+run = '''
+set -euo pipefail
+theme=.config/oh-my-posh/themes/tron-cedi.omp.json
+workdir="$(mktemp -d)"
+trap 'rm -rf "$workdir"' EXIT
+schema="$workdir/schema.json" # ajv picks its parser from the extension
+
+# Schema for the pinned oh-my-posh version, so the theme is checked against what it runs on.
+curl -fsSL "https://raw.githubusercontent.com/JanDeDobbeleer/oh-my-posh/v$(oh-my-posh --version)/themes/schema.json" -o "$schema"
+ajv validate --spec=draft2020 --strict=false --validate-formats=false --all-errors -s "$schema" -d "$theme"
+
+# The width tiers must all render without template errors.
+for width in 140 100 90 79 60 45; do
+  out="$(env -u POSH_CONFIG -u POSH_SESSION_ID oh-my-posh print primary --config "$theme" --shell fish --terminal-width "$width" --pwd "$PWD" 2>&1)"
+  if [[ -z "$out" || "$out" == *"unable to create text"* ]]; then
+    echo "oh-my-posh failed to render at width $width:" >&2
+    echo "$out" >&2
+    exit 1
+  fi
+done
+echo "theme OK (schema valid, rendered at 6 widths)"
+'''
+
+[tasks."check:stow"]
+description = "Dry-run stow into an empty target; repo-only files must not be linked"
+shell = "bash -c"
+run = '''
+set -euo pipefail
+target="$(mktemp -d)"
+trap 'rm -rf "$target"' EXIT
+out="$(stow -n -v -t "$target" . 2>&1)"
+echo "$out"
+# Repo plumbing that must stay out of $HOME (see .stow-local-ignore).
+if grep -E 'LINK: (\.mise\.toml|\.github|\.gitleaksignore|renovate\.json|README|install_|setup_)' <<<"$out"; then
+  echo "stow would link repo-only files into \$HOME; add them to .stow-local-ignore" >&2
+  exit 1
+fi
+'''
+
+[tasks."check:secrets"]
+description = "gitleaks over the full git history (known findings: .gitleaksignore)"
+run = "gitleaks git . --no-banner --redact"
+
+# ----------------------------------------
+# Behaviour tests (slower; need network)
+# ----------------------------------------
+
+[tasks.smoke]
+description = "Stow into an empty $HOME and start fish, zsh, bash, git, tmux, mise and nvim like a new machine would"
+run = ".github/scripts/smoke.sh"
+
+[tasks."e2e:linux"]
+description = "Run install_linux.sh in a clean Ubuntu container and verify the result (needs docker; arg: preset)"
+run = ".github/scripts/e2e-linux.sh {{arg(name='preset', default='server')}}"
+
+[tasks."hooks:install"]
+description = "Enable the tracked git hooks (.githooks/pre-commit: gitleaks on staged changes) for this clone"
+run = "git config core.hooksPath .githooks && echo 'git hooks enabled: .githooks'"
+
+[tasks.ci]
+description = "Static checks: everything GitHub Actions runs on every PR (smoke and e2e are separate jobs)"
+depends = [
+  "lint:shell",
+  "lint:shells",
+  "lint:lua",
+  "lint:yaml",
+  "lint:brew",
+  "lint:git",
+  "lint:ssh",
+  "lint:fish",
+  "lint:toml",
+  "lint:json",
+  "lint:md",
+  "lint:actions",
+  "lint:omp",
+  "check:stow",
+  "check:secrets",
+]

@@ -1,0 +1,104 @@
+name: CI
+
+# `main` is what the one-line installers download, so anything merged there goes
+# live immediately. Every check here also runs locally: `mise run ci` and
+# `mise run smoke`. Slow installer tests live in e2e.yml.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # mise and friends use this to stay under GitHub's unauthenticated API rate limit
+  GITHUB_TOKEN: ${{ github.token }}
+
+jobs:
+  static:
+    name: static checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # gitleaks scans the full history
+
+      # fish, zsh and stow have no mise backend; everything else comes from .mise.toml
+      - name: Install fish, zsh and stow
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fish zsh stow
+
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+        with:
+          cache: true
+
+      - name: Run checks
+        run: mise run ci
+
+  smoke:
+    name: smoke test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive # tmux plugins (tpm) are submodules
+
+      - name: Install fish, zsh, stow and tmux (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fish zsh stow tmux
+
+      - name: Install fish, stow and tmux (macOS)
+        if: runner.os == 'macOS'
+        run: brew install fish stow tmux
+
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+        with:
+          cache: true
+
+      - name: Stow into an empty HOME and start every tool
+        run: mise run smoke
+
+  powershell:
+    name: powershell syntax
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Parse every tracked .ps1
+        shell: pwsh
+        run: |
+          $failed = 0
+          foreach ($file in (git ls-files '*.ps1')) {
+            $tokens = $null
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $file), [ref]$tokens, [ref]$errors) | Out-Null
+            foreach ($e in $errors) {
+              Write-Host "::error file=$file,line=$($e.Extent.StartLineNumber)::$($e.Message)"
+              $failed++
+            }
+          }
+          if ($failed -gt 0) { exit 1 }
+
+  # One stable name to require in branch protection.
+  ci:
+    name: ci
+    if: always()
+    needs: [static, smoke, powershell]
+    runs-on: ubuntu-latest
+    steps:
+      - name: All required jobs passed
+        run: |
+          echo '${{ toJSON(needs) }}' | grep -q -E '"result": "(failure|cancelled|skipped)"' && exit 1
+          exit 0

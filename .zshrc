@@ -19,8 +19,9 @@ zinit cdreplay -q
 # If you're using macOS, you'll want this enabled
 [ -f "/opt/homebrew/bin/brew" ] && eval "$(/opt/homebrew/bin/brew shellenv)"
 
-. "$HOME/.atuin/bin/env"
+# Manual atuin installer drops env; brew/mise put atuin on PATH directly
+[ -f "$HOME/.atuin/bin/env" ] && . "$HOME/.atuin/bin/env"
 
-eval "$(atuin init zsh)"
+command -v atuin >/dev/null 2>&1 && eval "$(atuin init zsh)"
 
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh

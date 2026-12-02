@@ -28,7 +28,7 @@
     ls = status --short
     lg = log --graph --abbrev-commit --decorate --format=format:'%C(bold blue)%h%C(reset) - %C(bold green)(%ar)%C(reset) %C(white)%s%C(reset) %C(dim white)- %an%C(reset)%C(bold yellow)%d%C(reset)' -n 20
     diffplain = diff --no-ext-diff
-    plaindiff = diff --no-ext-diff
+    plaindiff = !git --no-pager diff --no-ext-diff
     pdiff = diff --no-ext-diff
     fixup = "!f(){ git reset --soft HEAD~${1-1} && git commit --amend -C HEAD; };f"
     fpush = push --force-with-lease
@@ -42,7 +42,8 @@
     wt = "!f() { case \"$1\" in rm) shift; git worktree remove \"$@\";; ls) shift; git worktree list \"$@\";; *) git worktree \"$@\";; esac; }; f"
     main = !git checkout main && git pull
     co = "!f() { if git checkout \"$1\" 2>/dev/null; then git pull; elif git fetch && git checkout \"$1\" 2>/dev/null; then git pull; else git checkout -b \"$1\"; fi; }; f"
-    autopr = "!f() { claude --model \"claude-sonnet-5\" -p \"Commit all changes and raise a new pull-request to main. If you are currently on main check out a new branch first and only commit there. Use conventional commit format for the commit and for the PR title. Once you created the pull-request ONLY return the URL to the pull request.\"; }; f"
+    autopr = "!f() { claude --model \"claude-sonnet-5-5\" -p \"Commit all changes and raise a new pull-request to main. If you are currently on main check out a new branch first and only commit there. Use conventional commit format for the commit and for the PR title. Once you created the pull-request ONLY return the URL to the pull request.\"; }; f"
+    resolve = "!f() { claude --model \"claude-sonnet-5-5\" -p \"Resolve all merge conflicts. Do not continue a rebase or merge in progress. Only stage the resolved files.\"; }; f"
     fzf = "!f() { \
       git log --graph --abbrev-commit --decorate \
         --format=format:'%h (%ar) - %s - %an%d' | \

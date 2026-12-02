@@ -53,6 +53,11 @@ setup_macos_defaults\.sh
 # GitHub repo config (the tailnet policy moved to github.com/cedi/homelab)
 \.github
 
+# Repo-local CI toolchain and secret-scan baseline (not dotfiles; `mise run check:stow` guards this)
+\.mise\.toml
+\.gitleaksignore
+\.githooks
+
 
 Dracula.itermcolors
 

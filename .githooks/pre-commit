@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Pre-commit: scan the staged changes for secrets with the gitleaks version pinned
+# in .mise.toml (the same one CI runs). Fails closed: if gitleaks can't run, the
+# commit is refused. Enable once per clone with `mise run hooks:install`.
+# Known false positives go in .gitleaksignore. Bypass in an emergency: git commit --no-verify
+
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+if command -v mise >/dev/null 2>&1; then
+  scan=(mise exec -- gitleaks)
+elif command -v gitleaks >/dev/null 2>&1; then
+  scan=(gitleaks)
+else
+  echo "pre-commit: gitleaks not found. Install mise (it pins gitleaks in .mise.toml) or gitleaks itself." >&2
+  exit 1
+fi
+
+if ! "${scan[@]}" git --pre-commit --staged --redact --no-banner; then
+  echo >&2
+  echo "pre-commit: gitleaks found a possible secret in the staged changes (see above)." >&2
+  echo "  - Real secret: unstage it, remove it, rotate the credential." >&2
+  echo "  - False positive: add the fingerprint to .gitleaksignore." >&2
+  exit 1
+fi

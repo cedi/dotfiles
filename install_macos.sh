@@ -153,6 +153,7 @@ bootstrap_dotfiles() {
 ensure_dirs() {
   print_header "Preparing directories"
   mkdir -p "$HOME/.config"
+  # shellcheck disable=SC2088 # literal "~" is display text
   print_status "ok" "~/.config exists"
 }
 
