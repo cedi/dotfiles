@@ -78,9 +78,15 @@ description = "The tracked git config must parse"
 run = "git config --file .gitconfig --list"
 
 [tasks."lint:fish"]
-description = "Syntax-check every tracked fish file"
+description = "Syntax-check every tracked fish file (symlinks are skipped)"
 shell = "bash -c"
-run = "git ls-files -z '*.fish' | xargs -0 -n1 fish --no-execute"
+# completions/docker.fish and orbctl.fish are symlinks into app bundles that only exist on the Mac.
+run = '''
+set -euo pipefail
+while IFS= read -r -d '' f; do
+  [[ -L "$f" ]] || fish --no-execute "$f"
+done < <(git ls-files -z '*.fish')
+'''
 
 [tasks."lint:toml"]
 description = "Syntax-check tracked TOML files"

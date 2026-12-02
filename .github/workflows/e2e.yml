@@ -34,8 +34,9 @@ jobs:
         preset: ${{ fromJSON(github.event_name == 'pull_request' && '["server"]' || '["server","core","full"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          submodules: recursive
+      # Not `submodules: recursive`: three tracked .tmux/plugins dirs have no .gitmodules URL.
+      - name: Fetch tpm (the tmux config runs it)
+        run: git submodule update --init --depth=1 .tmux/plugins/tpm
       - name: Install in a clean Ubuntu container and verify
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -48,8 +49,8 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          submodules: recursive
+      - name: Fetch tpm (the tmux config runs it)
+        run: git submodule update --init --depth=1 .tmux/plugins/tpm
       # The installer expects the repo at ~/.dotfiles
       - name: Place the checkout at ~/.dotfiles
         run: ln -s "$GITHUB_WORKSPACE" "$HOME/.dotfiles"
