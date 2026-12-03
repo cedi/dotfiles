@@ -74,7 +74,7 @@ sd = "latest"         # find/sed alternative
 tokei = "latest"      # code statistics
 yazi = "latest"       # terminal file manager
 yq = "latest"         # YAML processor
-zoxide = "0.10.0"     # smarter cd (>=0.10 needed: older init reads fish's on-disk cd.fish, absent in fish 4.x)
+zoxide = "0.11.0"     # smarter cd (>=0.10 needed: older init reads fish's on-disk cd.fish, absent in fish 4.x)
 neovim = "0.12.7"     # editor (LazyVim needs a current nvim; distro packages are too old, e.g. 0.9.5 on Ubuntu 24.04)
 
 # Ops & security CLIs pinned to exact versions for reproducibility. Renovate
