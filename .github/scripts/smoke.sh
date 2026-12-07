@@ -39,7 +39,7 @@ in_home() {
 in_home_t() {
   local secs=$1; shift
   local t=""
-  if command -v timeout >/dev/null; then t=timeout; elif command -v gtimeout >/dev/null; then t=gtimeout; fi
+  if command -v timeout >/dev/null; then t="timeout"; elif command -v gtimeout >/dev/null; then t="gtimeout"; fi
   (cd "$fakehome" && ${t:+$t "$secs"} env -i HOME="$fakehome" TERM=xterm-256color LANG=C.UTF-8 \
     PATH="$tooldirs:/usr/local/bin:/usr/bin:/bin" "$@")
 }
