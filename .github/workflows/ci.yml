@@ -115,5 +115,5 @@ jobs:
     steps:
       - name: All required jobs passed
         run: |
-          echo '${{ toJSON(needs) }}' | grep -q -E '"result": "(failure|cancelled|skipped)"' && exit 1
+          grep -q -E '"result": "(failure|cancelled|skipped)"' <<<'${{ toJSON(needs) }}' && exit 1
           exit 0
