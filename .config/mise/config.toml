@@ -47,7 +47,7 @@ bun = "latest"
 node = "26.14.0"
 
 # Python - latest 3.12.x
-python = "3.15.2"
+python = "3.15.3"
 
 # Go - latest stable
 go = "1.27.4"
