@@ -8,7 +8,7 @@
 #   fish, stow  (brew install fish stow / apt install fish stow)
 
 [tools]
-node = "26.14.0"
+node = "26.15.0"
 jq = "1.8.2"
 shellcheck = "0.12.0"
 taplo = "0.10.0"
