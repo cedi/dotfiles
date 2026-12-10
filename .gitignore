@@ -14,6 +14,12 @@
 !.azure/az.completion
 .config/atuin/atuin-receipt.json
 
+# Claude Code: only the settings and rules are dotfiles. Everything else in
+# ~/.claude is runtime state (credentials, history, sessions, caches).
+.claude/*
+!.claude/settings.json
+!.claude/rules/
+
 # tpm clones the @plugin entries from .config/tmux/basics.conf in here; only tpm itself is a submodule
 .tmux/plugins/*
 !.tmux/plugins/tpm

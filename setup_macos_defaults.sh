@@ -529,7 +529,6 @@ configure_login_items() {
   add_login_item "/Applications/iStatistica Pro.app" "iStatistica Pro"
   add_login_item "/Applications/Ice.app" "Ice"
   add_login_item "/Applications/OrbStack.app" "OrbStack"
-  add_login_item "/Applications/Elgato Control Center.app" "Elgato Control Center"
 }
 
 # ═══════════════════════════════════════════════════════════════

@@ -190,6 +190,9 @@ bootstrap_dotfiles() {
 ensure_dirs() {
   print_header "Preparing directories"
   mkdir -p "$HOME/.config"
+  # A real ~/.claude stops stow from folding it into one symlink to the repo,
+  # which would put Claude Code's runtime state (credentials, history) in git.
+  mkdir -p "$HOME/.claude"
   mkdir -p "$HOME/.local/bin"
   # Tools land in ~/.local/bin (mise, ...) and ~/.cargo/bin (git-tool); later
   # steps look them up with command -v, which fails where they aren't on PATH
