@@ -45,11 +45,6 @@ description = "stylua --check on the Neovim config (rules in .config/nvim/stylua
 dir = ".config/nvim"
 run = "stylua --check ."
 
-[tasks."test:nvim-mermaid"]
-description = "Headless tests for the local mermaid.nvim plugin (render tests skip without mmdr)"
-dir = ".config/nvim/local/mermaid.nvim"
-run = "nvim --headless -u NONE -l tests/run.lua"
-
 [tasks."lint:yaml"]
 description = "yamllint the tracked YAML (relaxed: long lines only warn)"
 shell = "bash -c"
@@ -179,7 +174,6 @@ depends = [
   "lint:shell",
   "lint:shells",
   "lint:lua",
-  "test:nvim-mermaid",
   "lint:yaml",
   "lint:brew",
   "lint:git",

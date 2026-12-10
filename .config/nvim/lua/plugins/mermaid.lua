@@ -1,7 +1,7 @@
 -- Mermaid diagrams drawn inline (kitty graphics placeholders: kitty, ghostty, cmux, Rex),
 -- themed from the colorscheme, redrawn as you type, errors as diagnostics, and a
 -- zoom/pan viewer. Renderer: mmdr (mise global config); mmdc is the slow fallback.
--- Source: local/mermaid.nvim. Tests: `mise run test:nvim-mermaid` from the repo root.
+-- Source: https://github.com/SpechtLabs/mermaid.nvim
 
 -- snacks.image draws ```mermaid fences too (through mmdc). Drop its mermaid
 -- pattern from the markdown "images" query so each diagram is drawn once;
@@ -25,8 +25,7 @@ end
 
 return {
   {
-    dir = vim.fn.stdpath("config") .. "/local/mermaid.nvim",
-    name = "mermaid.nvim",
+    "SpechtLabs/mermaid.nvim",
     ft = { "markdown", "mermaid" },
     cmd = "Mermaid",
     init = function()
