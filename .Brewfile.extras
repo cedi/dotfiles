@@ -118,6 +118,9 @@ cask "inkscape"
 cask "jordanbaird-ice"
 # Terminal emulator with platform-native UI and GPU acceleration
 cask "ghostty"
+# Terminal multiplexer with persistent sessions; remote into the Macs from Rex on macOS, iPhone and iPad.
+# Installed from Brewfile only on the Macs (servers get plain ssh, no Rex server).
+cask "rex-app"
 # Lightweight native macOS terminal built on Ghostty for managing multiple AI coding agents
 # Pinned manually to 0.62.2 Build 77 due to cmux PTY regression in 0.63.x
 # See https://github.com/manaflow-ai/cmux/issues/2636
@@ -148,8 +151,6 @@ cask "slack"
 #cask "discord"
 # API client and design platform (Postman alternative)
 cask "bruno"
-# AI-powered code editor
-cask "cursor"
 
 # ========================================
 # Mac App Store Applications
