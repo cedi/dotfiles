@@ -29,7 +29,6 @@ Split into components for flexibility:
 | ------------------ | ----------------------------------------- |
 | `.Brewfile.core`   | Shell, editor, git, k8s tools, cloud CLIs |
 | `.Brewfile.extras` | Media tools, networking, build tools      |
-| `.Brewfile.vscode` | VS Code extensions                        |
 | `.Brewfile`        | All of the above                          |
 
 ### Shell

@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       macos:
-        description: "Also run install_macos.sh --yes (full install: Brewfiles, casks, VS Code extensions)"
+        description: "Also run install_macos.sh --yes (full install: Brewfiles and casks)"
         type: boolean
         default: false
 

@@ -153,8 +153,11 @@ bootstrap_dotfiles() {
 ensure_dirs() {
   print_header "Preparing directories"
   mkdir -p "$HOME/.config"
+  # A real ~/.claude stops stow from folding it into one symlink to the repo,
+  # which would put Claude Code's runtime state (credentials, history) in git.
+  mkdir -p "$HOME/.claude"
   # shellcheck disable=SC2088 # literal "~" is display text
-  print_status "ok" "~/.config exists"
+  print_status "ok" "~/.config and ~/.claude exist"
 }
 
 install_homebrew() {
@@ -441,7 +444,6 @@ run_custom_menu() {
   confirm "  Homebrew (package manager)?" && components+=("homebrew")
   confirm "  Core Brewfile (shell, git, editor, k8s, cloud)?" && components+=("core")
   confirm "  Extras Brewfile (media, networking, build tools)?" && components+=("extras")
-  confirm "  VS Code extensions?" && components+=("vscode")
   confirm "  System fonts (FiraCode, Nerd Fonts)?" && components+=("fonts")
   confirm "  Symlink dotfiles (stow)?" && components+=("stow")
   confirm "  Set fish as default login shell?" && components+=("shell")
@@ -483,7 +485,6 @@ main() {
       install_homebrew
       install_brewfile "$DOTFILES_DIR/.Brewfile.core" "Core"
       install_brewfile "$DOTFILES_DIR/.Brewfile.extras" "Extras"
-      install_brewfile "$DOTFILES_DIR/.Brewfile.vscode" "VS Code"
       install_fonts
       install_stow
       set_default_shell
@@ -515,7 +516,6 @@ main() {
           homebrew) install_homebrew ;;
           core)     install_brewfile "$DOTFILES_DIR/.Brewfile.core" "Core" ;;
           extras)   install_brewfile "$DOTFILES_DIR/.Brewfile.extras" "Extras" ;;
-          vscode)   install_brewfile "$DOTFILES_DIR/.Brewfile.vscode" "VS Code" ;;
           fonts)    install_fonts ;;
           stow)     install_stow ;;
           shell)    set_default_shell ;;

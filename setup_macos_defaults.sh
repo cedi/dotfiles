@@ -529,7 +529,8 @@ configure_login_items() {
   add_login_item "/Applications/iStatistica Pro.app" "iStatistica Pro"
   add_login_item "/Applications/Ice.app" "Ice"
   add_login_item "/Applications/OrbStack.app" "OrbStack"
-  add_login_item "/Applications/Elgato Control Center.app" "Elgato Control Center"
+  # Rex.app starts the bundled Rex server (and its tailnet node) that the iPhone/iPad apps connect to
+  add_login_item "/Applications/Rex.app" "Rex"
 }
 
 # ═══════════════════════════════════════════════════════════════

@@ -38,7 +38,6 @@ renovate.json
 # Brewfiles (managed separately, not symlinked)
 \.Brewfile\.core
 \.Brewfile\.extras
-\.Brewfile\.vscode
 
 # macOS setup scripts (run directly, not symlinked)
 setup_dock\.sh
@@ -49,6 +48,11 @@ setup_macos_defaults\.sh
 
 # Fish universal variables (machine-specific, contains paths with usernames)
 \.config/fish/fish_variables
+
+# OrbStack completions: absolute symlinks into OrbStack.app, which stow refuses.
+# OrbStack writes these into ~/.config/fish/completions itself.
+\.config/fish/completions/docker\.fish
+\.config/fish/completions/orbctl\.fish
 
 # GitHub repo config (the tailnet policy moved to github.com/cedi/homelab)
 \.github
