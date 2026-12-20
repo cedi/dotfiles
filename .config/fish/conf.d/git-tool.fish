@@ -5,8 +5,9 @@ if not type -q git-tool
     return
 end
 
-alias gt="git-tool"
-complete -f -c git-tool -a "(git-tool complete)"
+# `gt` itself is a lazily loaded function (functions/gt.fish) and completions
+# are autoloaded (completions/git-tool.fish), so nothing runs at shell startup.
+abbr -a -- rr 'gt root'
 abbr -a -- gto 'gt open shell gh:'
 abbr -a -- gtc 'gt clone shell gh:'
 

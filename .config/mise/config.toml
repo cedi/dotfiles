@@ -100,5 +100,6 @@ opentofu = "1.13.12"     # IaC (Terraform fork)
 terraform-ls = "0.39.1" # Terraform language server
 awscli = "2.44.5"       # AWS CLI
 "github:SpechtLabs/sigil" = "0.8.3"
+"github:1jehuang/mermaid-rs-renderer" = "0.3.1" # mmdr: native Mermaid renderer for nvim's mermaid.nvim
 dyff = "latest"
 "github:agavra/tuicr" = "latest"
