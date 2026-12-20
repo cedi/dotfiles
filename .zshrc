@@ -19,6 +19,12 @@ zinit cdreplay -q
 # If you're using macOS, you'll want this enabled
 [ -f "/opt/homebrew/bin/brew" ] && eval "$(/opt/homebrew/bin/brew shellenv)"
 
+# Nix comes before Homebrew (see .config/fish/conf.d/brew.fish).
+for nix_bin in /nix/var/nix/profiles/default/bin /run/current-system/sw/bin "/etc/profiles/per-user/$USER/bin"; do
+  [ -d "$nix_bin" ] && PATH="$nix_bin:${PATH//$nix_bin:/}"
+done
+unset nix_bin
+
 # Manual atuin installer drops env; brew/mise put atuin on PATH directly
 [ -f "$HOME/.atuin/bin/env" ] && . "$HOME/.atuin/bin/env"
 

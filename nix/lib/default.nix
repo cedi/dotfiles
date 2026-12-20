@@ -1,0 +1,106 @@
+# Builders for the machines. A machine is a host name, a user and a list of
+# profiles; each profile is a directory in nix/profiles/ with an optional
+# darwin.nix (system level, Macs only) and home.nix (home-manager, everywhere).
+{ inputs, self }:
+let
+  inherit (inputs)
+    nixpkgs
+    nix-darwin
+    home-manager
+    nix-homebrew
+    ;
+  lib = nixpkgs.lib;
+
+  profileModules =
+    kind: profiles: lib.filter builtins.pathExists (map (p: ../profiles/${p}/${kind}.nix) profiles);
+
+  nixpkgsSettings = {
+    nixpkgs.overlays = [ self.overlays.default ];
+    nixpkgs.config.allowUnfree = true;
+  };
+in
+{
+  mkDarwin =
+    {
+      host,
+      user,
+      profiles,
+      system ? "aarch64-darwin",
+      extraModules ? [ ],
+      extraHomeModules ? [ ],
+    }:
+    nix-darwin.lib.darwinSystem {
+      specialArgs = {
+        inherit
+          inputs
+          self
+          host
+          user
+          profiles
+          ;
+      };
+      modules = [
+        nixpkgsSettings
+        { nixpkgs.hostPlatform = system; }
+        nix-homebrew.darwinModules.nix-homebrew
+        home-manager.darwinModules.home-manager
+        ../darwin
+        ../hosts/${host}.nix
+        {
+          home-manager = {
+            useGlobalPkgs = true;
+            useUserPackages = true;
+            # A file home-manager wants to write that already exists is moved
+            # aside instead of failing the switch.
+            backupFileExtension = "pre-nix";
+            extraSpecialArgs = {
+              inherit
+                inputs
+                self
+                host
+                user
+                profiles
+                ;
+            };
+            users.${user}.imports = [ ../home ] ++ profileModules "home" profiles ++ extraHomeModules;
+          };
+        }
+      ]
+      ++ profileModules "darwin" profiles
+      ++ extraModules;
+    };
+
+  mkHome =
+    {
+      system,
+      user,
+      profiles,
+      host ? null,
+      extraModules ? [ ],
+    }:
+    home-manager.lib.homeManagerConfiguration {
+      pkgs = import nixpkgs {
+        inherit system;
+        inherit (nixpkgsSettings.nixpkgs) overlays config;
+      };
+      extraSpecialArgs = {
+        inherit
+          inputs
+          self
+          host
+          user
+          profiles
+          ;
+      };
+      modules = [
+        ../home
+        {
+          # Not NixOS: let home-manager set up XDG and nix paths itself.
+          targets.genericLinux.enable = true;
+          programs.home-manager.enable = true;
+        }
+      ]
+      ++ profileModules "home" profiles
+      ++ extraModules;
+    };
+}

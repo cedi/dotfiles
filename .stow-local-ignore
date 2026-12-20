@@ -67,3 +67,9 @@ Dracula.itermcolors
 
 # Markdownlint config (repo-level, not symlinked)
 \.markdownlint\.json
+
+# Nix flake (repo-level; home-manager and nix-darwin read it from here)
+^/flake\.nix
+^/flake\.lock
+^/nix
+^/docs

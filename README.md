@@ -4,6 +4,10 @@ My personal dotfiles, managed with [GNU Stow](https://www.gnu.org/software/stow/
 
 ![Screenshot](screenshot.png?raw=true)
 
+## Moving to Nix
+
+The dotfiles are moving to a Nix flake: nix-darwin on the Macs, home-manager everywhere. One machine moves at a time, and until the last one has, everything below keeps working. [docs/nix-migration.md](docs/nix-migration.md) has the plan, the layout and the per-machine runbook.
+
 ## Quick Start (macOS)
 
 ```bash

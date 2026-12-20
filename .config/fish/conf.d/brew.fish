@@ -44,3 +44,8 @@ set HB_CNF_HANDLER $HOMEBREW_REPOSITORY"/Library/Taps/homebrew/homebrew-command-
 if test -f $HB_CNF_HANDLER
   source $HB_CNF_HANDLER
 end
+
+# Nix comes before Homebrew: Homebrew is down to casks and the few formulae
+# nixpkgs lacks (nix/darwin/homebrew.nix), and its shellenv above prepends
+# itself. Directories that don't exist yet are skipped.
+fish_add_path --global --move --path /etc/profiles/per-user/$USER/bin /run/current-system/sw/bin /nix/var/nix/profiles/default/bin
