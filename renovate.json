@@ -25,6 +25,20 @@
       "security"
     ]
   },
+  "nix": {
+    "enabled": true
+  },
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": [
+      "before 6am on monday"
+    ],
+    "automerge": true,
+    "automergeType": "pr",
+    "platformAutomerge": true,
+    "commitMessageAction": "update",
+    "commitMessageTopic": "flake.lock"
+  },
   "packageRules": [
     {
       "description": "Automerge digest, pin, patch, and minor updates once CI passes.",

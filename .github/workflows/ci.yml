@@ -106,11 +106,59 @@ jobs:
           }
           if ($failed -gt 0) { exit 1 }
 
+  # The flake: format, evaluate every machine, build what isn't in nixpkgs, and
+  # build the Linux home configuration (all of it comes from the binary cache
+  # except nix/pkgs). `nix eval` of a Mac works on Linux; building one needs macOS.
+  nix-linux:
+    name: nix (linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+
+      - name: nixfmt
+        run: git ls-files -z flake.nix 'nix/*.nix' | xargs -0 nix run --inputs-from . nixpkgs#nixfmt -- --check
+
+      - name: Evaluate every machine
+        run: |
+          set -euo pipefail
+          for host in zia nyx zoe; do
+            echo "darwinConfigurations.$host: $(nix eval --raw ".#darwinConfigurations.$host.system.drvPath")"
+          done
+          for home in server-aarch64 server-x86_64; do
+            echo "homeConfigurations.$home: $(nix eval --raw ".#homeConfigurations.$home.activationPackage.drvPath")"
+          done
+
+      - name: Build nix/pkgs
+        run: nix build --print-build-logs .#git-tool .#sigil .#mmdr
+
+      - name: Build the server home configuration
+        run: nix build --print-build-logs '.#homeConfigurations.server-x86_64.activationPackage'
+
+  nix-darwin:
+    name: nix (macOS)
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+
+      - name: Build nix/pkgs
+        run: nix build --print-build-logs .#git-tool .#sigil .#mmdr .#gnu-prefixed
+
+      # What `darwin-rebuild build --flake .#zia` builds, without activating it.
+      - name: Build zia's system
+        run: |
+          df -h /
+          nix build --print-build-logs .#darwinConfigurations.zia.system
+          df -h /
+
   # One stable name to require in the branch ruleset; Renovate's auto-merge waits for it.
   ci:
     name: CI passed
     if: always()
-    needs: [static, smoke, powershell]
+    needs: [static, smoke, powershell, nix-linux, nix-darwin]
     runs-on: ubuntu-latest
     steps:
       - name: All required jobs passed

@@ -101,8 +101,8 @@ shell = "bash -c"
 run = "git ls-files -z '*.json' | xargs -0 -n1 jq empty"
 
 [tasks."lint:md"]
-description = "markdownlint the READMEs and rules (config: .markdownlint.json; agent prompts and *.bak dirs are out of scope)"
-run = "markdownlint-cli2 README.md windows/README.md '.claude/**/*.md'"
+description = "markdownlint the READMEs, docs and rules (config: .markdownlint.json; agent prompts and *.bak dirs are out of scope)"
+run = "markdownlint-cli2 README.md windows/README.md 'docs/**/*.md' '.claude/**/*.md'"
 
 [tasks."lint:actions"]
 description = "actionlint the GitHub Actions workflows"
@@ -144,7 +144,7 @@ trap 'rm -rf "$target"' EXIT
 out="$(stow -n -v -t "$target" . 2>&1)"
 echo "$out"
 # Repo plumbing that must stay out of $HOME (see .stow-local-ignore).
-if grep -E 'LINK: (\.mise\.toml|\.github|\.gitleaksignore|renovate\.json|README|install_|setup_)' <<<"$out"; then
+if grep -E 'LINK: (\.mise\.toml|\.github|\.gitleaksignore|renovate\.json|README|install_|setup_|flake\.|nix|docs)' <<<"$out"; then
   echo "stow would link repo-only files into \$HOME; add them to .stow-local-ignore" >&2
   exit 1
 fi
