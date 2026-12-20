@@ -6,7 +6,6 @@ _: {
     "1password-cli" # app integration (biometric unlock) expects /usr/local/bin/op
     "orbstack" # privileged helper
     "ghostty"
-    "rex-app"
     "raycast"
     "jordanbaird-ice"
     "obsidian"
@@ -19,6 +18,11 @@ _: {
     "raspberry-pi-imager" # no macOS build in nixpkgs
     "spechtlabs/tap/kush"
   ];
+
+  # Not rex-app: Rex updates itself, and handing an installed Rex.app to
+  # Homebrew (--force) quits Rex and every session it hosts. Declare it once
+  # the installed version matches the cask, so `brew install --adopt` can take
+  # it over in place.
 
   homebrew.brews = [ "spechtlabs/tap/tgt" ];
 }

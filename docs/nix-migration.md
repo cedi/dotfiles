@@ -60,6 +60,18 @@ To bump a package in `nix/pkgs/`, change `version`, set both hashes to
 
 ## Phase 1 runbook (per Mac)
 
+`nix/bootstrap-darwin.sh` runs steps 1 to 4 unattended after one sudo prompt.
+It installs Nix, builds and activates the Mac's system, and switches the login
+shell. Step 5 is left for later.
+
+```sh
+sudo -v && (sudo nohup /bin/bash ~/.dotfiles/nix/bootstrap-darwin.sh nyx cedi \
+  > ~/nix-bootstrap.log 2>&1 < /dev/null &)
+# zoe: … bootstrap-darwin.sh zoe c.specht --zscaler …
+```
+
+The steps it runs, for doing them by hand:
+
 ### 1. Prepare
 
 ```sh

@@ -1,0 +1,97 @@
+#!/bin/bash
+# Phase 1 of docs/nix-migration.md on one Mac: install Nix, build the Mac's
+# nix-darwin system, activate it, and make fish from Nix the login shell.
+#
+# Runs as root and detached from the terminal, so it can finish unattended
+# after a single password prompt:
+#
+#   sudo -v && (sudo nohup /bin/bash ~/.dotfiles/nix/bootstrap-darwin.sh <host> <user> [--zscaler] \
+#     > ~/nix-bootstrap.log 2>&1 < /dev/null &)
+#
+# --zscaler (zoe): build a CA bundle with the Zscaler root from the System
+# keychain, so Nix can reach the binary caches through TLS interception.
+#
+# Re-running is safe: finished steps are skipped.
+set -euo pipefail
+trap '' HUP
+
+HOST="${1:?host}"
+USER_NAME="${2:?user}"
+CA_BUNDLE=""
+[[ "${3:-}" == "--zscaler" ]] && CA_BUNDLE=/etc/nix/ca-bundle-zscaler.pem # path also in nix/hosts/zoe.nix
+USER_HOME="/Users/$USER_NAME"
+FLAKE="$USER_HOME/.dotfiles"
+SYSTEM_LINK="/tmp/nix-bootstrap-$HOST-system"
+BASE_PATH="/nix/var/nix/profiles/default/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+export NIX_CONFIG="experimental-features = nix-command flakes"
+
+log() { printf '\n==> %s  %s\n' "$(date +%T)" "$*"; }
+as_user() { sudo -u "$USER_NAME" -H env PATH="$BASE_PATH" NIX_CONFIG="$NIX_CONFIG" HOMEBREW_NO_AUTO_UPDATE=1 "$@"; }
+on_error() {
+  echo
+  echo "!! FAILED at line $1. Nothing was rolled back."
+  echo "!! /etc files moved aside are at <file>.before-nix-darwin; move them back to undo that step."
+  echo "!! Re-running this script resumes after the steps that finished."
+}
+trap 'on_error $LINENO' ERR
+
+[[ "$(id -u)" == 0 ]] || {
+  echo "run with sudo" >&2
+  exit 1
+}
+
+log "preflight on $(scutil --get LocalHostName) for $HOST / $USER_NAME"
+scutil --get HostName >/dev/null 2>&1 || scutil --set HostName "$HOST" # NixOS/nix-installer#231
+echo "HostName: $(scutil --get HostName)  FileVault: $(fdesetup isactive || true)"
+test -d "$FLAKE" && test -f "$FLAKE/flake.nix"
+as_user git -C "$FLAKE" log --oneline -1
+
+if [[ -n "$CA_BUNDLE" ]]; then
+  log "CA bundle with the System keychain's roots (Zscaler) at $CA_BUNDLE"
+  mkdir -p /etc/nix
+  security find-certificate -a -p /Library/Keychains/System.keychain \
+    /System/Library/Keychains/SystemRootCertificates.keychain >"$CA_BUNDLE"
+  grep -c 'BEGIN CERTIFICATE' "$CA_BUNDLE"
+  export NIX_SSL_CERT_FILE="$CA_BUNDLE"
+fi
+
+if [[ ! -x /nix/var/nix/profiles/default/bin/nix ]]; then
+  log "installing Nix (official installer, encrypted store volume: NixOS/nix-installer#270)"
+  extra=()
+  [[ -n "$CA_BUNDLE" ]] && extra+=(--ssl-cert-file "$CA_BUNDLE")
+  curl -sSfL https://channels.nixos.org/nix-latest/nix-installer |
+    sh -s -- install macos --encrypt true --no-confirm ${extra[@]+"${extra[@]}"}
+else
+  log "Nix already installed: $(/nix/var/nix/profiles/default/bin/nix --version)"
+fi
+# shellcheck disable=SC1091
+. /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
+diskutil info /nix | grep -E 'FileVault|Encrypted' || true
+
+log "building darwinConfigurations.$HOST as $USER_NAME"
+rm -f "$SYSTEM_LINK"
+as_user nix build --print-build-logs "$FLAKE#darwinConfigurations.$HOST.system" -o "$SYSTEM_LINK"
+SYSTEM="$(readlink "$SYSTEM_LINK")"
+echo "system: $SYSTEM"
+
+log "moving aside the /etc files nix-darwin takes over"
+for f in /etc/bashrc /etc/zshrc /etc/zprofile /etc/zshenv /etc/shells /etc/nix/nix.conf; do
+  if [[ -e "$f" && ! -L "$f" ]]; then
+    mv -v "$f" "$f.before-nix-darwin"
+  fi
+done
+
+log "activating"
+nix-env -p /nix/var/nix/profiles/system --set "$SYSTEM"
+"$SYSTEM/activate"
+
+log "login shell"
+chsh -s /run/current-system/sw/bin/fish "$USER_NAME"
+dscl . -read "/Users/$USER_NAME" UserShell
+
+log "checks"
+sudo -u "$USER_NAME" -H /run/current-system/sw/bin/fish -l -c \
+  'for t in fish nvim git kubectl git-tool sigil mise brew; printf "%-9s %s\n" $t (command -s $t); end'
+/run/current-system/sw/bin/darwin-rebuild --list-generations 2>/dev/null | tail -2 || true
+
+log "PHASE1-DONE"
