@@ -34,6 +34,9 @@
 
   # The shells read nix-darwin's /etc/{zshrc,zshenv,fish/…} for PATH. Fish
   # becomes the login shell from the Nix store in phase 1 (see docs/nix-migration.md).
+  # Touch ID for sudo, as every Mac had it in /etc/pam.d/sudo_local before.
+  security.pam.services.sudo_local.touchIdAuth = true;
+
   programs.zsh.enable = true;
   programs.fish.enable = true;
   environment.shells = [ pkgs.fish ];

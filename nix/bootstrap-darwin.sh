@@ -75,7 +75,7 @@ SYSTEM="$(readlink "$SYSTEM_LINK")"
 echo "system: $SYSTEM"
 
 log "moving aside the /etc files nix-darwin takes over"
-for f in /etc/bashrc /etc/zshrc /etc/zprofile /etc/zshenv /etc/shells /etc/nix/nix.conf; do
+for f in /etc/bashrc /etc/zshrc /etc/zprofile /etc/zshenv /etc/shells /etc/nix/nix.conf /etc/pam.d/sudo_local; do
   if [[ -e "$f" && ! -L "$f" ]]; then
     mv -v "$f" "$f.before-nix-darwin"
   fi
@@ -83,7 +83,23 @@ done
 
 log "activating"
 nix-env -p /nix/var/nix/profiles/system --set "$SYSTEM"
-"$SYSTEM/activate"
+# nix-darwin checks /etc before it changes anything and refuses to overwrite
+# files it doesn't recognise. Move exactly the ones it names aside and retry.
+for attempt in 1 2 3; do
+  if out="$("$SYSTEM/activate" 2>&1)"; then
+    echo "$out"
+    break
+  fi
+  echo "$out"
+  if ((attempt == 3)) || ! grep -q 'Unexpected files in /etc' <<<"$out"; then
+    false # activation failed for another reason: stop (ERR trap)
+  fi
+  while read -r f; do
+    if [[ -e "$f" && ! -L "$f" ]]; then
+      mv -v "$f" "$f.before-nix-darwin"
+    fi
+  done < <(sed -n '/would be overwritten/,/Please check/p' <<<"$out" | grep -oE '/etc/[^[:space:]]+')
+done
 
 log "login shell"
 chsh -s /run/current-system/sw/bin/fish "$USER_NAME"
