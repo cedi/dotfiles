@@ -25,9 +25,17 @@
     };
     global.autoUpdate = false;
 
+    # Homebrew refuses formulae and casks from third-party taps it doesn't
+    # trust (HOMEBREW_REQUIRE_TAP_TRUST), which would abort activation.
     taps = [
-      "homebrew-ffmpeg/ffmpeg"
-      "spechtlabs/tap"
+      {
+        name = "homebrew-ffmpeg/ffmpeg";
+        trusted = true;
+      }
+      {
+        name = "spechtlabs/tap";
+        trusted = true;
+      }
     ];
 
     brews = [

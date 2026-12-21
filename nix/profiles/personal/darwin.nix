@@ -2,6 +2,6 @@
 _: {
   homebrew.casks = [
     "tailscale-app" # network extension; nixpkgs only has the CLI and daemon
-    "unifi-cli"
+    "spechtlabs/tap/unifi-cli"
   ];
 }
