@@ -8,7 +8,10 @@
   ...
 }:
 {
-  imports = [ ./homebrew.nix ];
+  imports = [
+    ./homebrew.nix
+    ./macos.nix
+  ];
 
   system.stateVersion = 6;
   system.primaryUser = user;
