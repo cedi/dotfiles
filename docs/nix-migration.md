@@ -7,7 +7,7 @@ on the Macs, home-manager on every machine. It happens one machine at a time.
 | ----- | ----------- | ------------------------------------------------------------------- | ------- |
 | 0     | none        | The flake, CI for it, packages for what nixpkgs lacks               | done    |
 | 1     | all Macs    | Nix installs the tools and fonts; Homebrew keeps only casks         | done    |
-| 2     | all Macs    | home-manager links the config files; macOS defaults and Dock        | zia     |
+| 2     | all Macs    | home-manager links the config files; macOS defaults and Dock        | done    |
 | 3     | nyx         | `nix.linux-builder` for the Raspberry Pis                           | planned |
 | 4     | zoe         | Celonis-only bits in a private flake; Homebrew cleanup on zoe too   | partly  |
 | 5     | Linux boxes | home-manager via `nix/bootstrap-linux.sh`, run by Buckle            | done    |
@@ -151,9 +151,9 @@ type -a fish nvim kubectl   # /etc/profiles/per-user/$USER/bin first
 - **Phase 2**:
   - home-manager links the config directories with `mkOutOfStoreSymlink`, so editing a file in the repo stays live, as with stow. This happens one directory at a time, and stow goes when the last one has moved.
   - `setup_macos_defaults.sh` moves to `system.defaults`, and `setup_dock.sh` to `system.defaults.dock.persistent-apps` (spacers are supported).
-  - Done on zia. A host opts in with `dotfiles.macos.enable` (`nix/darwin/macos.nix`) and `home-manager.users.<user>.dotfiles.links.enable` (`nix/home/links.nix`), and lists its Dock apps in its host file. The defaults are zia's own where they differ from the old script.
-  - On such a host, a new config file or directory is linked only once it's in the list in `nix/home/links.nix`. Stow keeps linking it on the other machines. The build fails if a listed path is gone from the repo.
-  - Moving another Mac: enable both options, list its Dock, and switch. home-manager moves each stow link it replaces to `<path>.pre-nix`; remove those, and any stow link left dangling, afterwards. The two setup scripts go once the last Mac has moved.
+  - Done on zia, nyx and zoe. A host opts in with `dotfiles.macos.enable` (`nix/darwin/macos.nix`) and `home-manager.users.<user>.dotfiles.links.enable` (`nix/home/links.nix`), and lists its Dock apps in its host file. The defaults are zia's; nyx and zoe override what they have differently (`dotfiles.macos.controlCenter`, `dotfiles.macos.spotlightShortcuts`, `system.defaults.*`).
+  - `dotfiles.links.paths` lists what gets linked; it defaults to zia's list. nyx and zoe set their own: where `$HOME` keeps files of its own in a directory (zoe's Celonis files in `~/.claude/rules`, `~/.config/mise`, `~/.config/opencode`), the repo's files are linked, not the directory. A new config file or directory is linked only once it's in the list. The build fails if a listed path is gone from the repo, or lies inside another listed path (its link would be written into the repo).
+  - home-manager moves whatever it replaces to `<path>.pre-nix`.
 - **Phase 4**:
   - zoe's Celonis-only tools, taps, casks, opencode providers and statusline go in a private flake. It takes this repo as an input and calls `inputs.dotfiles.lib.mkDarwin { …; extraModules = [ ./work-private.nix ]; }`, so nothing internal lands here.
   - zoe's versioned formulae (`node@20`, `go@1.24`, `helm@3`, `tfenv`, `asdf`) move to the `.mise.toml` of the repos that need them.
