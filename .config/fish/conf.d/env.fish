@@ -22,9 +22,6 @@ if test -d $HOME/.config
     set -q XDG_CONFIG_HOME; or set -x XDG_CONFIG_HOME $HOME/.config
 end
 
-# Dotfile home (persistent)
-set -q DOTFILE_HOME; or set -x DOTFILE_HOME $XDG_CONFIG_HOME/dotfiles
-
 # dracula theme for GNU grep
 set -x GREP_COLORS "mt=1;38;2;255;85;85:fn=38;2;255;121;198:ln=38;2;80;250;123:bn=38;2;80;250;123:se=38;2;139;233;253"
 

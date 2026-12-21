@@ -74,7 +74,7 @@ check_fish() {
   # That progress output is expected; anything else on a first start is a bug.
   out="$(grep -v -E '^\s*mise ' <<<"$out" || true)"
   if [[ $rc -eq 0 && -z "$out" ]]; then pass "interactive start is silent"; else fail "interactive start (rc=$rc)" "$out"; fi
-  out="$(in_home fish -i -c 'set -q DOTFILE_HOME; and functions -q fisher; and echo loaded' 2>&1)"
+  out="$(in_home fish -i -c 'set -q GREP_COLORS; and functions -q fisher; and echo loaded' 2>&1)"
   if [[ "$out" == "loaded" ]]; then pass "config and functions/ are picked up"; else fail "fish did not load the stowed config" "$out"; fi
 }
 

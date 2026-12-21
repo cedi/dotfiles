@@ -71,7 +71,7 @@ mise tasks             # every individual check
 ├── flake.nix, flake.lock   # the machines (nix-darwin, home-manager)
 ├── nix/                    # hosts, profiles, packages, bootstrap-{darwin,linux}.sh
 ├── docs/                   # nix-migration.md
-├── .config/                # config files, linked by stow
+├── .config/                # config files, linked by home-manager
 │   ├── fish/  nvim/  mise/  oh-my-posh/  tmux/  rex/  ghostty/  …
 ├── setup_macos.sh          # one-time macOS setup nix-darwin doesn't do
 └── windows/                # PowerShell + winget DSC
