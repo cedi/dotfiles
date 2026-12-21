@@ -13,15 +13,6 @@ if not type -q brew
 end
 
 
-# Add keg-only apps
-set -q HOMEBREW_KEG_ONLY_APPS || set -U HOMEBREW_KEG_ONLY_APPS ruby curl sqlite
-for app in $HOMEBREW_KEG_ONLY_APPS
-    if test -d "$HOMEBREW_PREFIX/opt/$app/bin"
-        fish_add_path "$HOMEBREW_PREFIX/opt/$app/bin"
-        set MANPATH "$HOMEBREW_PREFIX/opt/$app/share/man" $MANPATH
-    end
-end
-
 # $HOMEBREW_REPOSITORY is exported by `brew shellenv`; avoids spawning brew (~100ms each).
 set HOMEBREW_COMMAND_NOT_FOUND_HANDLER $HOMEBREW_REPOSITORY/Library/Homebrew/command-not-found/handler.fish
 if test -f $HOMEBREW_COMMAND_NOT_FOUND_HANDLER
