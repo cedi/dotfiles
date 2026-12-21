@@ -2,7 +2,7 @@
 [ -f ~/.fzf.zsh ] && eval "$(fzf --zsh)"
 
 if [[ "$TERM_PROGRAM" == "iTerm.app"  ]]; then
-    [ -f "$DOTFILE_HOME/iterm2.zsh" ] && source "$DOTFILE_HOME/iterm2.zsh"
+    [ -f "$ZSH_D/iterm2.zsh" ] && source "$ZSH_D/iterm2.zsh"
 fi
 
 # enable zoxide as cd alternative

@@ -31,7 +31,7 @@ let
     ".config/atuin"
     ".config/bat"
     ".config/ccstatusline/settings.json"
-    ".config/dotfiles"
+    ".config/zsh.d"
     ".config/fish"
     ".config/ghostty"
     ".config/git/attributes"

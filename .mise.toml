@@ -38,7 +38,7 @@ description = "Syntax-check the zsh and bash dotfiles (shellcheck does not cover
 shell = "bash -c"
 run = '''
 set -euo pipefail
-for f in .zshrc .zshenv .config/dotfiles/*.zsh; do zsh -n "$f"; done
+for f in .zshrc .zshenv .config/zsh.d/*.zsh; do zsh -n "$f"; done
 for f in .bashrc .bash_profile; do bash -n "$f"; done
 '''
 

@@ -6,8 +6,8 @@ export GO111MODULE=on
 export NVIM_LISTEN_ADDRESS=/tmp/nvimsocket
 [ -d $HOME/.config ] && export XDG_CONFIG_HOME="$HOME/.config"
 
-# Dotfile and config home
-export DOTFILE_HOME=$XDG_CONFIG_HOME/dotfiles
+# zsh config snippets, sourced by .zshrc
+export ZSH_D=$XDG_CONFIG_HOME/zsh.d
 
 # # # # #
 # Oh-My-Posh config
