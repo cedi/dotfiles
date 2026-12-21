@@ -21,7 +21,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "atuin hook claude-code"
+            "command": "PATH=/etc/profiles/per-user/$USER/bin:$PATH atuin hook claude-code"
           }
         ]
       }
@@ -32,7 +32,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "atuin hook claude-code"
+            "command": "PATH=/etc/profiles/per-user/$USER/bin:$PATH atuin hook claude-code"
           }
         ]
       }
@@ -43,7 +43,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "npx -y ccstatusline@latest --hook"
+            "command": "PATH=/etc/profiles/per-user/$USER/bin:$PATH npx -y ccstatusline@latest --hook"
           }
         ]
       },
@@ -52,7 +52,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "atuin hook claude-code"
+            "command": "PATH=/etc/profiles/per-user/$USER/bin:$PATH atuin hook claude-code"
           }
         ]
       }
@@ -62,7 +62,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "npx -y ccstatusline@latest --hook"
+            "command": "PATH=/etc/profiles/per-user/$USER/bin:$PATH npx -y ccstatusline@latest --hook"
           }
         ]
       }
@@ -81,7 +81,7 @@
   },
   "statusLine": {
     "type": "command",
-    "command": "npx -y ccstatusline@latest",
+    "command": "PATH=/etc/profiles/per-user/$USER/bin:$PATH npx -y ccstatusline@latest",
     "padding": 0,
     "refreshInterval": 10
   },
