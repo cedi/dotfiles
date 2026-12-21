@@ -98,6 +98,14 @@ in
           # Not NixOS: let home-manager set up XDG and nix paths itself.
           targets.genericLinux.enable = true;
           programs.home-manager.enable = true;
+          # No nix-darwin here to collect garbage: a weekly user timer does.
+          # Old generations go after 30 days, and with them the toolchains
+          # that built nix/pkgs. Some Pis have under 10 GB free.
+          nix.gc = {
+            automatic = true;
+            dates = [ "weekly" ];
+            options = "--delete-older-than 30d";
+          };
         }
       ]
       ++ profileModules "home" profiles

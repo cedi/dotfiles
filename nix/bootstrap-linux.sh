@@ -78,6 +78,11 @@ done
 # The global [tools] are gone from .config/mise/config.toml: drop their installs.
 as_user mise prune --yes 2>&1 | tail -5 || true
 
+log "collecting garbage"
+# The build leaves the compilers for nix/pkgs (Rust, Go) in the store: about
+# 2 GB nothing refers to any more.
+"$NIX_BIN/nix-store" --gc 2>&1 | tail -1
+
 log "checks"
 as_user bash -lc 'for t in fish nvim git eza zoxide oh-my-posh mise stow; do printf "%-11s %s\n" "$t" "$(command -v "$t")"; done'
 
