@@ -1,5 +1,5 @@
-# The tools every machine gets, servers included. Roughly install_linux.sh's
-# `server` preset plus .Brewfile.core's shell and CLI basics.
+# The tools every machine gets, servers included: install_linux.sh's `server`
+# preset plus the shell and CLI basics.
 #
 # Globally installed tools live here and in the profiles. Toolchains a single
 # repo needs belong in that repo's .mise.toml, not here.

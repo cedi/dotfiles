@@ -3,6 +3,6 @@ context_lookup_locations:
   - ~/.kube/config
   - ~/.kube/configs/*.yaml
 picker: auto
-shell: /opt/homebrew/bin/fish
+shell: fish # resolved through PATH: Nix on the Macs, apt on Linux
 post_exec_hook:
   - "set --global --export KUSH_ENVIRONMENT (tshx kube env 2>/dev/null); or set --erase KUSH_ENVIRONMENT"

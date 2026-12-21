@@ -1,5 +1,5 @@
-# Every Mac. Phase 1 scope: Nix itself, Homebrew, shells and the user. macOS
-# defaults, the Dock and fonts still come from setup_*.sh and fonts/ until
+# Every Mac: Nix itself, Homebrew, shells, fonts and the user. macOS defaults
+# and the Dock still come from setup_macos_defaults.sh and setup_dock.sh until
 # phase 2.
 {
   pkgs,
@@ -36,6 +36,12 @@
   # becomes the login shell from the Nix store in phase 1 (see docs/nix-migration.md).
   # Touch ID for sudo, as every Mac had it in /etc/pam.d/sudo_local before.
   security.pam.services.sudo_local.touchIdAuth = true;
+
+  # FiraCode Nerd Font (terminals, editor) and Fira Code (fallback).
+  fonts.packages = with pkgs; [
+    nerd-fonts.fira-code
+    fira-code
+  ];
 
   programs.zsh.enable = true;
   programs.fish.enable = true;

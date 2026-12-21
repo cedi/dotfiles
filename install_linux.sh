@@ -735,7 +735,7 @@ run_custom() {
 main() {
   # Validate platform
   if [[ $(uname -s) == "Darwin" ]]; then
-    echo -e "${RED}Error: This script is for Linux only. Use install_macos.sh instead.${NC}"
+    echo -e "${RED}Error: This script is for Linux only. The Macs use nix/bootstrap-darwin.sh (see README.md).${NC}"
     exit 1
   fi
 

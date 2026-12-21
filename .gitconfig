@@ -103,10 +103,10 @@
 
 [credential "https://github.com"]
 	helper = 
-	helper = !/opt/homebrew/bin/gh auth git-credential
+	helper = !PATH=\"/etc/profiles/per-user/$USER/bin:$HOME/.nix-profile/bin:$PATH\" gh auth git-credential
 
 [credential "https://gist.github.com"]
 	helper = 
-	helper = !/opt/homebrew/bin/gh auth git-credential
+	helper = !PATH=\"/etc/profiles/per-user/$USER/bin:$HOME/.nix-profile/bin:$PATH\" gh auth git-credential
 
 

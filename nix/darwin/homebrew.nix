@@ -16,20 +16,30 @@
   homebrew = {
     enable = true;
     onActivation = {
-      # Phase 1: never remove anything that isn't declared yet. Switch to
-      # "uninstall" once the declared lists are complete (phase 2).
-      cleanup = "none";
+      # Formulae, casks and taps that aren't declared here (or in a profile or
+      # host) are uninstalled on every switch, so nothing drifts. Not "zap":
+      # that would also trash the apps' settings.
+      cleanup = "uninstall";
       autoUpdate = false;
       upgrade = false;
     };
     global.autoUpdate = false;
 
+    # Homebrew refuses formulae and casks from third-party taps it doesn't
+    # trust (HOMEBREW_REQUIRE_TAP_TRUST), which would abort activation.
     taps = [
-      "homebrew-ffmpeg/ffmpeg"
-      "spechtlabs/tap"
+      {
+        name = "homebrew-ffmpeg/ffmpeg";
+        trusted = true;
+      }
+      {
+        name = "spechtlabs/tap";
+        trusted = true;
+      }
     ];
 
     brews = [
+      "mas" # installs the masApps below
       # nixpkgs' ffmpeg-full only gets fdk-aac when built as unfree from
       # source on every nixpkgs bump; the tap builds it once per release.
       {
