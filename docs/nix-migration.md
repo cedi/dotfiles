@@ -9,8 +9,8 @@ on the Macs, home-manager on every machine. It happens one machine at a time.
 | 1     | all Macs    | Nix installs the tools and fonts; Homebrew keeps only casks         | done    |
 | 2     | all Macs    | home-manager links the config files; macOS defaults and Dock        | planned |
 | 3     | nyx         | `nix.linux-builder` for the Raspberry Pis                           | planned |
-| 4     | zoe         | Celonis-only bits in a private flake; Homebrew cleanup on zoe too   | planned |
-| 5     | Linux boxes | home-manager via `nix/bootstrap-linux.sh`, run by Buckle            | rolling |
+| 4     | zoe         | Celonis-only bits in a private flake; Homebrew cleanup on zoe too   | partly  |
+| 5     | Linux boxes | home-manager via `nix/bootstrap-linux.sh`, run by Buckle            | done    |
 
 ## Layout
 
@@ -154,4 +154,7 @@ type -a fish nvim kubectl   # /etc/profiles/per-user/$USER/bin first
 - **Phase 4**:
   - zoe's Celonis-only tools, taps, casks, opencode providers and statusline go in a private flake. It takes this repo as an input and calls `inputs.dotfiles.lib.mkDarwin { …; extraModules = [ ./work-private.nix ]; }`, so nothing internal lands here.
   - zoe's versioned formulae (`node@20`, `go@1.24`, `helm@3`, `tfenv`, `asdf`) move to the `.mise.toml` of the repos that need them.
+  - Done: the Homebrew formulae Nix provides are gone from zoe (257 down to 95). zoe keeps `onActivation.cleanup = "none"` until the private flake declares the rest.
 - **Phase 5**: SpechtLabs/homelab's dotfiles module runs `nix/bootstrap-linux.sh <admin_user> <preset>` once per pinned commit. A per-host `dotfiles_method` moves hosts from the old `install_linux.sh` (kept at a frozen commit) to Nix one at a time; the module also removes what `install_linux.sh` left outside any package manager (its apt repositories and packages, `/usr/local/bin`). 32-bit (armv7l) boards would have no binary cache; there are none in the fleet.
+  - Done on every host with an NVMe or SSD root (SpechtLabs/homelab#81, #85). jumphost uses the `core` preset; the rest use `server`, which comes entirely from the binary cache. The store is about 3 GB after garbage collection; `bootstrap-linux.sh` collects after the build, and a weekly home-manager timer after that.
+  - Left on `legacy`: `clusterpi-worker1` to `4`, which boot from SD cards with 6–9 GB free (worker2's card corrupts writes). They move once their cards are replaced; `dotfiles_method: legacy` and `install_linux.sh` at `dotfiles_legacy_ref` go with them.
