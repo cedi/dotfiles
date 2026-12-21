@@ -55,6 +55,17 @@ as_user env HOME_MANAGER_BACKUP_EXT=pre-nix "$out/hm/activate"
 rm -rf "$out"
 
 log "linking the config files (stow)"
+# A plain file where a link belongs (a fresh box's stock ~/.bashrc, say) makes
+# stow refuse the whole tree: move such files aside, keeping them.
+ts="$(date +%Y%m%d%H%M%S)"
+as_user stow -n --restow . 2>&1 |
+  sed -n -e 's/.*existing target is neither a link nor a directory: //p' \
+    -e 's/.*over existing target \(.*\) since neither a link nor a directory.*/\1/p' |
+  while IFS= read -r conflict; do
+    if [[ -f "$HOME_DIR/$conflict" && ! -L "$HOME_DIR/$conflict" ]]; then
+      mv -v "$HOME_DIR/$conflict" "$HOME_DIR/$conflict.pre-dotfiles-$ts"
+    fi
+  done
 as_user stow --restow .
 
 log "removing what install_linux.sh installed per user"
