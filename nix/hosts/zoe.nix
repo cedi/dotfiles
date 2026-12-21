@@ -1,5 +1,11 @@
 # zoe: work MacBook Pro (M4 Max), managed by Kandji, behind Zscaler.
-_: {
+{ lib, ... }:
+{
+  # Celonis-internal formulae, taps and casks are installed on zoe but can't be
+  # declared in this public repo, so Homebrew must not remove what it doesn't
+  # know. Back to "uninstall" once they live in the private flake (phase 4).
+  homebrew.onActivation.cleanup = lib.mkForce "none";
+
   homebrew.casks = [ "grok-build-app" ];
 
   homebrew.masApps = {

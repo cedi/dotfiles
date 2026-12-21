@@ -1,18 +1,16 @@
 # Moving to Nix
 
 The dotfiles are moving from stow + Homebrew + mise to a Nix flake: nix-darwin
-on the Macs, home-manager on every machine. It happens one machine at a time,
-and stow, the Brewfiles and the install scripts keep working until the last
-machine has moved.
+on the Macs, home-manager on every machine. It happens one machine at a time.
 
 | Phase | Machine     | What changes                                                        | Status  |
 | ----- | ----------- | ------------------------------------------------------------------- | ------- |
 | 0     | none        | The flake, CI for it, packages for what nixpkgs lacks               | done    |
-| 1     | zia         | Nix installs the tools; stow still links the config files           | next    |
-| 2     | zia         | home-manager links the config files; macOS defaults, Dock and fonts | planned |
-| 3     | nyx         | Same as zia, plus `nix.linux-builder` for the Raspberry Pis         | planned |
-| 4     | zoe         | The work profile; Celonis-only bits in a private flake              | planned |
-| 5     | Linux boxes | home-manager on Ubuntu and Raspberry Pi OS                          | planned |
+| 1     | all Macs    | Nix installs the tools and fonts; Homebrew keeps only casks         | done    |
+| 2     | all Macs    | home-manager links the config files; macOS defaults and Dock        | planned |
+| 3     | nyx         | `nix.linux-builder` for the Raspberry Pis                           | planned |
+| 4     | zoe         | Celonis-only bits in a private flake; Homebrew cleanup on zoe too   | planned |
+| 5     | Linux boxes | home-manager on Ubuntu and Raspberry Pi OS, through Buckle          | next    |
 
 ## Layout
 
@@ -128,16 +126,18 @@ inside that repo. To check, open a new terminal and run:
 type -a fish nvim kubectl   # /etc/profiles/per-user/$USER/bin first
 ```
 
-### 5. Remove what Nix now provides
+### 5. What changed for the tools
 
-This goes in the phase 1 PR, once zia runs on Nix:
-
-- Empty the `[tools]` table in `.config/mise/config.toml`; its `[settings]` stay.
-- Then run `mise prune` to drop the global installs.
-- Uninstall the formulae from `.Brewfile.core` and `.Brewfile.extras` that Nix now installs. Keep the fdk-aac ffmpeg build and the SpechtLabs tap.
-- Rewrite `.claude/rules/tool-installation.md` to say "global tools in Nix, per-repo tools in `.mise.toml`".
-
-The Brewfiles and `install_macos.sh` stay until zoe has moved (phase 4).
+- Every global tool comes from Nix. `.config/mise/config.toml` limits its
+  `[tools]` to `os = ["linux"]`, so on a Mac mise only provides what a repo's
+  `.mise.toml` asks for; `mise prune` removes the old global installs.
+- `homebrew.onActivation.cleanup = "uninstall"`: the switch removes every
+  formula, cask and tap that isn't declared, which takes out the formulae Nix
+  replaced. zoe keeps `"none"` until its Celonis-only formulae are declared in
+  the private flake (phase 4); its duplicates were removed by hand.
+- Fonts come from `fonts.packages` (`/Library/Fonts/Nix Fonts`); the copies
+  `install_macos.sh` once put in `~/Library/Fonts` are gone.
+- The Brewfiles, `install_macos.sh` and `fonts/` are deleted.
 
 ### Undo
 
@@ -148,8 +148,7 @@ The Brewfiles and `install_macos.sh` stay until zoe has moved (phase 4).
 
 - **Phase 2**:
   - home-manager links the config directories with `mkOutOfStoreSymlink`, so editing a file in the repo stays live, as with stow. This happens one directory at a time, and stow goes when the last one has moved.
-  - `setup_macos_defaults.sh` moves to `system.defaults`, `setup_dock.sh` to `system.defaults.dock.persistent-apps` (spacers are supported), and `fonts/` to `fonts.packages`.
-  - `cleanup` becomes `"uninstall"`.
+  - `setup_macos_defaults.sh` moves to `system.defaults`, and `setup_dock.sh` to `system.defaults.dock.persistent-apps` (spacers are supported).
 - **Phase 4**:
   - zoe's Celonis-only tools, taps, casks, opencode providers and statusline go in a private flake. It takes this repo as an input and calls `inputs.dotfiles.lib.mkDarwin { …; extraModules = [ ./work-private.nix ]; }`, so nothing internal lands here.
   - zoe's versioned formulae (`node@20`, `go@1.24`, `helm@3`, `tfenv`, `asdf`) move to the `.mise.toml` of the repos that need them.

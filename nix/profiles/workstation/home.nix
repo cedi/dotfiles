@@ -1,5 +1,5 @@
-# Machines I work at (the Macs). Replaces the rest of .Brewfile.core and
-# .Brewfile.extras, and the [tools] of the global mise config.
+# Machines I work at (the Macs): what the Brewfiles and the global mise config
+# used to install.
 { lib, pkgs, ... }:
 {
   home.packages =

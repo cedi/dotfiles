@@ -1,99 +1,54 @@
 # dotfiles
 
-My personal dotfiles, managed with [GNU Stow](https://www.gnu.org/software/stow/).
+My machines, described by a Nix flake: [nix-darwin](https://github.com/nix-darwin/nix-darwin) on the Macs, [home-manager](https://github.com/nix-community/home-manager) for the tools on every machine. The config files themselves are still linked with [GNU Stow](https://www.gnu.org/software/stow/) until home-manager takes them over.
 
 ![Screenshot](screenshot.png?raw=true)
 
-## Moving to Nix
+[docs/nix-migration.md](docs/nix-migration.md) has the layout, where a new tool goes, day-to-day commands and the status of each machine.
 
-The dotfiles are moving to a Nix flake: nix-darwin on the Macs, home-manager everywhere. One machine moves at a time, and until the last one has, everything below keeps working. [docs/nix-migration.md](docs/nix-migration.md) has the plan, the layout and the per-machine runbook.
+## Machines
 
-## Quick Start (macOS)
+| Machine     | How it's managed                                                                 |
+| ----------- | -------------------------------------------------------------------------------- |
+| zia, nyx    | nix-darwin + home-manager, profiles `workstation` and `personal`                 |
+| zoe (work)  | nix-darwin + home-manager, profiles `workstation` and `work`                     |
+| Linux boxes | `install_linux.sh` (apt + mise), driven by Buckle; moving to home-manager next   |
+| Windows     | [windows/README.md](windows/README.md)                                           |
 
-```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/cedi/dotfiles/main/install_macos.sh)
-```
+## A new Mac
 
-This handles everything: Xcode CLI tools, Homebrew, git, cloning the repo, and runs the interactive installer.
+1. Add `nix/hosts/<name>.nix` and a `darwinConfigurations.<name>` entry in `flake.nix`.
+2. Clone the repo to `~/.dotfiles` (macOS's own `git` works once the Xcode Command Line Tools are installed).
+3. Run the bootstrap. It asks for sudo once, then installs Nix, builds and activates the Mac's system and sets fish as the login shell:
 
-Already have the repo cloned?
+   ```bash
+   sudo -v && (sudo nohup /bin/bash ~/.dotfiles/nix/bootstrap-darwin.sh <name> "$USER" \
+     > ~/nix-bootstrap.log 2>&1 < /dev/null &)
+   ```
 
-```bash
-cd ~/.dotfiles
-./install_macos.sh
-```
+4. `cd ~/.dotfiles && stow .` links the config files. `./setup_macos_defaults.sh` and `./setup_dock.sh` set the macOS defaults and the Dock until those move into nix-darwin.
 
-## What's Included
+After that, `sudo darwin-rebuild switch --flake ~/.dotfiles#<name>` applies changes.
 
-### Brewfiles
+## What's included
 
-Split into components for flexibility:
-
-| File               | Contents                                  |
-| ------------------ | ----------------------------------------- |
-| `.Brewfile.core`   | Shell, editor, git, k8s tools, cloud CLIs |
-| `.Brewfile.extras` | Media tools, networking, build tools      |
-| `.Brewfile`        | All of the above                          |
-
-### Shell
-
-- **Fish** as primary shell with modular `conf.d/` config
-- **Oh My Posh** prompt with custom theme
-- **zsh** config also included
-
-### Editor
-
-- **Neovim** with LazyVim
-
-### Tools managed by mise
-
-Language runtimes are handled by [mise](https://mise.jdx.dev/) instead of Homebrew for easier version management:
-
-- Node.js
-- Python
-- Go
-- Rust
-- Terraform
-
-Global defaults in `.config/mise/config.toml`, override per-project with `.mise.toml`.
-
-### Git-Tool
-
-[Git-Tool](https://git-tool.sierrasoftworks.com/) is installed from source with Cargo during full/core setup once Rust is available. Its config lives in `.config/git-tool/git-tool.yml`, with `GITTOOL_CONFIG` exported by the shell config and `gt` set up as an alias.
-
-## Install Options
-
-The installer presents a menu:
-
-```
-1) Full installation     (recommended for new machines)
-2) Core tools only       (shell, git, editor, k8s, cloud)
-3) Extras only           (media, networking, build tools)
-4) Custom                (choose components)
-5) Exit
-```
-
-For automation/CI:
-
-```bash
-./install_macos.sh --yes
-```
+- **Shell**: fish as the login shell with a modular `conf.d/`, an Oh My Posh prompt, zsh config too.
+- **Editor**: Neovim with LazyVim.
+- **Tools**: globally installed tools come from Nix (`nix/home/packages.nix`, `nix/profiles/*/home.nix`). GUI apps are Homebrew casks declared in nix-darwin, and anything undeclared is uninstalled on the next switch.
+- **Per-repo toolchains**: mise, from each repo's `.mise.toml`. On the Macs mise installs nothing globally; on the Linux boxes `.config/mise/config.toml` still provides the global tools until they move to home-manager.
+- **Git-Tool**: packaged in `nix/pkgs/git-tool.nix` (Linux: built with Cargo by `install_linux.sh`), config in `.config/git-tool/git-tool.yml`.
 
 ## Linux
 
 ```bash
 cd ~/.dotfiles
-./install_linux.sh
+./install_linux.sh --preset server   # or core, full
 stow .
 ```
 
-## Windows
-
-See [windows/README.md](windows/README.md)
-
 ## CI
 
-`main` is what the one-line installers download, so changes get checked before they land there. Three layers, each runnable locally:
+`main` is what the machines pull, so changes get checked before they land there. Each layer runs locally too:
 
 ```bash
 mise run ci            # static: shellcheck, fish/zsh/bash syntax, stylua, schema checks, stow dry run, gitleaks
@@ -102,26 +57,24 @@ mise run e2e:linux     # the real install_linux.sh in a clean Ubuntu container (
 mise tasks             # every individual check
 ```
 
-- `ci.yml` runs the first two on every PR (smoke on Linux and macOS) and exposes one `CI passed` job, the check the branch ruleset requires.
-- `e2e.yml` runs the Linux installer on every PR (`server` preset) and weekly for all presets, so upstream breakage shows up without a commit. The macOS installer is manual-only (`workflow_dispatch`).
-- The toolchain is pinned in `.mise.toml`, which is not symlinked (see `.stow-local-ignore`). `fish`, `zsh`, `stow` and `tmux` have no mise backend and come from apt or brew.
+- `ci.yml` runs on every PR and exposes one `CI passed` job, the check the branch ruleset requires. Besides the two layers above, it formats and evaluates the flake on Linux, builds `nix/pkgs` and the Linux home configuration, and builds zia's whole nix-darwin system on macOS.
+- `e2e.yml` runs the Linux installer on every PR (`server` preset) and weekly for all presets, so upstream breakage shows up without a commit.
+- The CI toolchain is pinned in `.mise.toml`, which is not symlinked (see `.stow-local-ignore`). `fish`, `zsh`, `stow` and `tmux` have no mise backend and come from apt or Nix.
 - Known secret-scan findings live in `.gitleaksignore`.
-- Renovate (`renovate.json`, same setup as the other SpechtLabs repos) keeps the pinned tools and GitHub Actions current. Digest, patch and minor updates merge themselves once `CI passed` is green; majors wait for approval on the Dependency Dashboard issue. Auto-merge only waits for CI if the `CI passed` check is required in a branch ruleset, and the repo must allow auto-merge.
+- Renovate (`renovate.json`) keeps the pinned tools, GitHub Actions and `flake.lock` current (lock file maintenance every Monday). Digest, patch and minor updates and the lock refresh merge themselves once `CI passed` is green; majors wait for approval on the Dependency Dashboard issue.
 - `mise run hooks:install` turns on the pre-commit hook in `.githooks/`, which runs gitleaks on staged changes before every commit. It refuses to commit if gitleaks can't run; `git commit --no-verify` skips it.
 
 ## Structure
 
-```
+```text
 .dotfiles/
-├── .Brewfile*            # Homebrew packages
-├── .config/
-│   ├── fish/             # Fish shell
-│   ├── nvim/             # Neovim (LazyVim)
-│   ├── mise/             # Runtime version manager
-│   ├── oh-my-posh/       # Prompt themes
-│   ├── tmux/             # Terminal multiplexer
-│   └── ...
-├── fonts/                # FiraCode + Nerd Fonts
-├── install_macos.sh      # macOS bootstrap
-└── install_linux.sh      # Linux bootstrap
+├── flake.nix, flake.lock   # the machines (nix-darwin, home-manager)
+├── nix/                    # hosts, profiles, packages, bootstrap-darwin.sh
+├── docs/                   # nix-migration.md
+├── .config/                # config files, linked by stow
+│   ├── fish/  nvim/  mise/  oh-my-posh/  tmux/  rex/  ghostty/  …
+├── setup_macos_defaults.sh # macOS defaults (moving into nix-darwin)
+├── setup_dock.sh           # Dock layout (moving into nix-darwin)
+├── install_linux.sh        # Linux bootstrap (apt + mise), until home-manager
+└── windows/                # PowerShell + winget DSC
 ```

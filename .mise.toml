@@ -5,7 +5,7 @@
 # `mise run ci` runs exactly what GitHub Actions runs (.github/workflows/ci.yml).
 #
 # Not installable via mise, so they must exist on the machine:
-#   fish, stow  (brew install fish stow / apt install fish stow)
+#   fish, stow  (Nix on the Macs, apt install fish stow on Linux)
 
 [tools]
 node = "26.15.1"
@@ -31,7 +31,7 @@ neovim = "0.13.0"
 
 [tasks."lint:shell"]
 description = "shellcheck the install/setup scripts"
-run = "shellcheck install_linux.sh install_macos.sh setup_dock.sh setup_macos_defaults.sh nix/bootstrap-darwin.sh .github/scripts/*.sh .githooks/pre-commit"
+run = "shellcheck install_linux.sh setup_dock.sh setup_macos_defaults.sh nix/bootstrap-darwin.sh .github/scripts/*.sh .githooks/pre-commit"
 
 [tasks."lint:shells"]
 description = "Syntax-check the zsh and bash dotfiles (shellcheck does not cover zsh)"
@@ -52,10 +52,6 @@ description = "yamllint the tracked YAML (relaxed: long lines only warn)"
 shell = "bash -c"
 run = "git ls-files -z '*.yml' '*.yaml' | xargs -0 yamllint -d relaxed"
 
-[tasks."lint:brew"]
-description = "Brewfiles are Ruby: they must at least parse"
-shell = "bash -c"
-run = "for f in .Brewfile .Brewfile.core .Brewfile.extras; do ruby -c \"$f\" >/dev/null; done"
 
 [tasks."lint:ssh"]
 description = "Parse the tracked ssh config and its fragments with `ssh -G` (never connects). NOT TESTED LOCALLY: the Celonis policy hook blocks ssh on the author's machine, so this has only run in CI"
@@ -177,7 +173,6 @@ depends = [
   "lint:shells",
   "lint:lua",
   "lint:yaml",
-  "lint:brew",
   "lint:git",
   "lint:ssh",
   "lint:fish",
