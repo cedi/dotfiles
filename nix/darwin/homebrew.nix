@@ -11,6 +11,12 @@
     # Taps stay ordinary git clones that `brew` updates; pinning them in
     # flake.lock can come later.
     mutableTaps = true;
+    # Its integrations run `brew shellenv` from /etc/{zshrc,bashrc} and
+    # /etc/fish/config.fish, which puts Homebrew ahead of Nix. .zshrc, .bashrc
+    # and conf.d/brew.fish set Homebrew up themselves, with Nix first.
+    enableBashIntegration = false;
+    enableFishIntegration = false;
+    enableZshIntegration = false;
   };
 
   homebrew = {
