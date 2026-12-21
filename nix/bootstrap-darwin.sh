@@ -75,7 +75,10 @@ SYSTEM="$(readlink "$SYSTEM_LINK")"
 echo "system: $SYSTEM"
 
 log "moving aside the /etc files nix-darwin takes over"
-for f in /etc/bashrc /etc/zshrc /etc/zprofile /etc/zshenv /etc/shells /etc/nix/nix.conf /etc/pam.d/sudo_local; do
+# nix.custom.conf is the installer's record of its flags (here only
+# --ssl-cert-file, which nix/hosts/zoe.nix sets too); nix-darwin refuses to
+# activate while it exists.
+for f in /etc/bashrc /etc/zshrc /etc/zprofile /etc/zshenv /etc/shells /etc/nix/nix.conf /etc/nix/nix.custom.conf /etc/pam.d/sudo_local; do
   if [[ -e "$f" && ! -L "$f" ]]; then
     mv -v "$f" "$f.before-nix-darwin"
   fi
