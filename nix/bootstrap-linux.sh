@@ -58,7 +58,7 @@ log "linking the config files (stow)"
 # A plain file where a link belongs (a fresh box's stock ~/.bashrc, say) makes
 # stow refuse the whole tree: move such files aside, keeping them.
 ts="$(date +%Y%m%d%H%M%S)"
-as_user stow -n --restow . 2>&1 |
+{ as_user stow -n --restow . 2>&1 || true; } |
   sed -n -e 's/.*existing target is neither a link nor a directory: //p' \
     -e 's/.*over existing target \(.*\) since neither a link nor a directory.*/\1/p' |
   while IFS= read -r conflict; do
