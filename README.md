@@ -17,7 +17,7 @@ My machines, described by a Nix flake: [nix-darwin](https://github.com/nix-darwi
 
 ## A new Mac
 
-1. Add `nix/hosts/<name>.nix` and a `darwinConfigurations.<name>` entry in `flake.nix`.
+1. Add `nix/hosts/<name>.nix` and a `darwinConfigurations.<name>` entry in `flake.nix`. The host file turns on `dotfiles.macos.enable` and `home-manager.users.<user>.dotfiles.links.enable`, and lists its Dock in `system.defaults.dock.persistent-apps` (see `nix/hosts/zia.nix`).
 2. Clone the repo to `~/.dotfiles` (macOS's own `git` works once the Xcode Command Line Tools are installed).
 3. Run the bootstrap. It asks for sudo once, then installs Nix, builds and activates the Mac's system and sets fish as the login shell:
 
@@ -26,7 +26,7 @@ My machines, described by a Nix flake: [nix-darwin](https://github.com/nix-darwi
      > ~/nix-bootstrap.log 2>&1 < /dev/null &)
    ```
 
-4. `cd ~/.dotfiles && stow .` links the config files. `./setup_macos_defaults.sh` and `./setup_dock.sh` set the macOS defaults and the Dock until those move into nix-darwin.
+4. `./setup_macos.sh` does the one-time setup that isn't a preference: Remote Login, login items, Night Shift and Raycast's settings. The config files, the macOS defaults and the Dock come from the switch.
 
 After that, `sudo darwin-rebuild switch --flake ~/.dotfiles#<name>` applies changes.
 
@@ -73,7 +73,6 @@ mise tasks             # every individual check
 ├── docs/                   # nix-migration.md
 ├── .config/                # config files, linked by stow
 │   ├── fish/  nvim/  mise/  oh-my-posh/  tmux/  rex/  ghostty/  …
-├── setup_macos_defaults.sh # macOS defaults (moving into nix-darwin)
-├── setup_dock.sh           # Dock layout (moving into nix-darwin)
+├── setup_macos.sh          # one-time macOS setup nix-darwin doesn't do
 └── windows/                # PowerShell + winget DSC
 ```

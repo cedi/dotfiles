@@ -31,7 +31,7 @@ neovim = "0.13.0"
 
 [tasks."lint:shell"]
 description = "shellcheck the install/setup scripts"
-run = "shellcheck setup_dock.sh setup_macos_defaults.sh nix/bootstrap-darwin.sh nix/bootstrap-linux.sh .github/scripts/*.sh .githooks/pre-commit"
+run = "shellcheck setup_macos.sh nix/bootstrap-darwin.sh nix/bootstrap-linux.sh .github/scripts/*.sh .githooks/pre-commit"
 
 [tasks."lint:shells"]
 description = "Syntax-check the zsh and bash dotfiles (shellcheck does not cover zsh)"

@@ -1,4 +1,5 @@
 # macOS settings that setup_macos_defaults.sh and setup_dock.sh used to write.
+# What those scripts did that isn't a preference is in setup_macos.sh.
 # Off by default: a host turns it on with dotfiles.macos.enable (phase 2 in
 # docs/nix-migration.md), and sets its own Dock apps
 # (system.defaults.dock.persistent-apps).

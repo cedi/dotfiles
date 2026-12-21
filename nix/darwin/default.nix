@@ -1,6 +1,5 @@
-# Every Mac: Nix itself, Homebrew, shells, fonts and the user. macOS defaults
-# and the Dock still come from setup_macos_defaults.sh and setup_dock.sh until
-# phase 2.
+# Every Mac: Nix itself, Homebrew, shells, fonts and the user. macos.nix
+# writes the macOS defaults and the Dock on hosts that turn it on.
 {
   pkgs,
   host,

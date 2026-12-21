@@ -3,7 +3,8 @@
 {
   # Celonis-internal formulae, taps and casks are installed on zoe but can't be
   # declared in this public repo, so Homebrew must not remove what it doesn't
-  # know. Back to "uninstall" once they live in the private flake (phase 4).
+  # know. zoe is built from a private flake that declares them and sets
+  # "uninstall" again (docs/nix-migration.md, phase 4).
   homebrew.onActivation.cleanup = lib.mkForce "none";
 
   homebrew.casks = [ "grok-build-app" ];
