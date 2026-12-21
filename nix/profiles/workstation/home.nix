@@ -101,7 +101,6 @@
       gnu-prefixed
       gnutls
       iproute2mac
-      dockutil # setup_dock.sh, until the Dock moves to nix-darwin (phase 2)
       nightlight
     ];
 }

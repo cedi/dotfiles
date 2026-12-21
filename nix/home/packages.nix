@@ -11,7 +11,7 @@
       # Shell & terminal
       fish
       tmux
-      stow # links the config files until home-manager takes them over (phase 2)
+      stow # links the config files on the Linux boxes; the Macs use nix/home/links.nix
       zoxide
       fzf
       oh-my-posh

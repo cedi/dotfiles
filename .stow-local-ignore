@@ -32,8 +32,7 @@ Microsoft.PowerShell_profile.ps1
 renovate.json
 
 # macOS setup scripts (run directly, not symlinked)
-setup_dock\.sh
-setup_macos_defaults\.sh
+setup_macos\.sh
 
 # Raycast settings backup (copied by setup script)
 \.raycast\.plist

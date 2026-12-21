@@ -9,7 +9,7 @@ on the Macs, home-manager on every machine. It happens one machine at a time.
 | 1     | all Macs    | Nix installs the tools and fonts; Homebrew keeps only casks         | done    |
 | 2     | all Macs    | home-manager links the config files; macOS defaults and Dock        | done    |
 | 3     | nyx         | `nix.linux-builder` for the Raspberry Pis                           | planned |
-| 4     | zoe         | Celonis-only bits in a private flake; Homebrew cleanup on zoe too   | partly  |
+| 4     | zoe         | Celonis-only bits in a private flake; Homebrew cleanup on zoe too   | done    |
 | 5     | Linux boxes | home-manager via `nix/bootstrap-linux.sh`, run by Buckle            | done    |
 
 ## Layout
@@ -150,14 +150,15 @@ type -a fish nvim kubectl   # /etc/profiles/per-user/$USER/bin first
 
 - **Phase 2**:
   - home-manager links the config directories with `mkOutOfStoreSymlink`, so editing a file in the repo stays live, as with stow. This happens one directory at a time, and stow goes when the last one has moved.
-  - `setup_macos_defaults.sh` moves to `system.defaults`, and `setup_dock.sh` to `system.defaults.dock.persistent-apps` (spacers are supported).
+  - `setup_macos_defaults.sh` moved to `system.defaults`, and `setup_dock.sh` to `system.defaults.dock.persistent-apps`. What they did that isn't a preference (Remote Login, login items, Night Shift, Raycast's settings) is in `setup_macos.sh`.
   - Done on zia, nyx and zoe. A host opts in with `dotfiles.macos.enable` (`nix/darwin/macos.nix`) and `home-manager.users.<user>.dotfiles.links.enable` (`nix/home/links.nix`), and lists its Dock apps in its host file. The defaults are zia's; nyx and zoe override what they have differently (`dotfiles.macos.controlCenter`, `dotfiles.macos.spotlightShortcuts`, `system.defaults.*`).
   - `dotfiles.links.paths` lists what gets linked; it defaults to zia's list. nyx and zoe set their own: where `$HOME` keeps files of its own in a directory (zoe's Celonis files in `~/.claude/rules`, `~/.config/mise`, `~/.config/opencode`), the repo's files are linked, not the directory. A new config file or directory is linked only once it's in the list. The build fails if a listed path is gone from the repo, or lies inside another listed path (its link would be written into the repo).
   - home-manager moves whatever it replaces to `<path>.pre-nix`.
 - **Phase 4**:
-  - zoe's Celonis-only tools, taps, casks, opencode providers and statusline go in a private flake. It takes this repo as an input and calls `inputs.dotfiles.lib.mkDarwin { …; extraModules = [ ./work-private.nix ]; }`, so nothing internal lands here.
-  - zoe's versioned formulae (`node@20`, `go@1.24`, `helm@3`, `tfenv`, `asdf`) move to the `.mise.toml` of the repos that need them.
-  - Done: the Homebrew formulae Nix provides are gone from zoe (257 down to 95). zoe keeps `onActivation.cleanup = "none"` until the private flake declares the rest.
+  - Done. zoe's Celonis-only taps, formulae, casks and config files are in a private flake. It takes this repo as an input and calls `inputs.dotfiles.lib.mkDarwin { …; extraModules = [ … ]; extraHomeModules = [ … ]; }`, so nothing internal lands here, and it sets `onActivation.cleanup` back to `"uninstall"`.
+  - zoe switches from that flake's checkout, never from this repo: `sudo darwin-rebuild switch --flake ~/.dotfiles.work#zoe`. A change here reaches zoe once the private flake's lock follows it (`nix flake update dotfiles` there). `darwinConfigurations.zoe` here stays, as the public part CI builds.
+  - The Homebrew formulae Nix provides are gone from zoe (257 down to 95).
+  - Still to do: zoe's versioned formulae (`node@20`, `go@1.24`, `helm@3`, `tfenv`, `asdf`) move to the `.mise.toml` of the repos that need them.
 - **Phase 5**: SpechtLabs/homelab's dotfiles module runs `nix/bootstrap-linux.sh <admin_user> <preset>` once per pinned commit. A per-host `dotfiles_method` moves hosts from the old `install_linux.sh` (kept at a frozen commit) to Nix one at a time; the module also removes what `install_linux.sh` left outside any package manager (its apt repositories and packages, `/usr/local/bin`). 32-bit (armv7l) boards would have no binary cache; there are none in the fleet.
   - Done on every host with an NVMe or SSD root (SpechtLabs/homelab#81, #85). jumphost uses the `core` preset; the rest use `server`, which comes entirely from the binary cache. The store is about 3 GB after garbage collection; `bootstrap-linux.sh` collects after the build, and a weekly home-manager timer after that.
   - Left on `legacy`: `clusterpi-worker1` to `4`, which boot from SD cards with 6–9 GB free (worker2's card corrupts writes). They move once their cards are replaced; `dotfiles_method: legacy` and `install_linux.sh` at `dotfiles_legacy_ref` go with them.
