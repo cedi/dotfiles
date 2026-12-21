@@ -65,19 +65,42 @@
         };
       };
 
-      # Linux boxes (phase 5): plain home-manager on Ubuntu / Raspberry Pi OS.
-      homeConfigurations = {
-        "server-aarch64" = mk.mkHome {
-          system = "aarch64-linux";
-          user = "cedi";
-          profiles = [ "server" ];
-        };
-        "server-x86_64" = mk.mkHome {
-          system = "x86_64-linux";
-          user = "cedi";
-          profiles = [ "server" ];
-        };
-      };
+      # Linux boxes: home-manager on Debian / Ubuntu, one configuration per
+      # <preset>-<user>-<arch>, the names nix/bootstrap-linux.sh builds from
+      # (SpechtLabs/homelab's dotfiles module passes the preset and user).
+      #   server: every box; core: adds Kubernetes and git-tool (the jumphost).
+      homeConfigurations = nixpkgs.lib.listToAttrs (
+        nixpkgs.lib.mapCartesianProduct
+          (
+            {
+              preset,
+              user,
+              arch,
+            }:
+            nixpkgs.lib.nameValuePair "${preset}-${user}-${arch}" (
+              mk.mkHome {
+                system = "${arch}-linux";
+                inherit user;
+                profiles = [ "server" ] ++ nixpkgs.lib.optional (preset == "core") "core";
+              }
+            )
+          )
+          {
+            preset = [
+              "server"
+              "core"
+            ];
+            user = [
+              "pi"
+              "cedi"
+              "root"
+            ];
+            arch = [
+              "aarch64"
+              "x86_64"
+            ];
+          }
+      );
 
       packages = forAllSystems (
         system:
