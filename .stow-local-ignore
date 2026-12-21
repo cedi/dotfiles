@@ -25,7 +25,6 @@ _darcs
 ^/COPYING
 
 screenshot.png
-install_linux.sh
 windows/*
 windows
 install.ps1

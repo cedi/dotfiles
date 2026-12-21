@@ -2,7 +2,7 @@ name: CI
 
 # `main` is what the one-line installers download, so anything merged there goes
 # live immediately. Every check here also runs locally: `mise run ci` and
-# `mise run smoke`. Slow installer tests live in e2e.yml.
+# `mise run smoke`.
 
 on:
   pull_request:
@@ -125,15 +125,29 @@ jobs:
           for host in zia nyx zoe; do
             echo "darwinConfigurations.$host: $(nix eval --raw ".#darwinConfigurations.$host.system.drvPath")"
           done
-          for home in server-aarch64 server-x86_64; do
+          for home in $(nix eval --json .#homeConfigurations --apply builtins.attrNames | jq -r '.[]'); do
             echo "homeConfigurations.$home: $(nix eval --raw ".#homeConfigurations.$home.activationPackage.drvPath")"
           done
 
       - name: Build nix/pkgs
         run: nix build --print-build-logs .#git-tool .#sigil .#mmdr
 
-      - name: Build the server home configuration
-        run: nix build --print-build-logs '.#homeConfigurations.server-x86_64.activationPackage'
+      - name: "Build a server home configuration (x86_64: isa, nuc, meet)"
+        run: nix build --print-build-logs '.#homeConfigurations.server-cedi-x86_64.activationPackage'
+
+  # The Raspberry Pis' configurations, built natively.
+  nix-linux-arm:
+    name: nix (linux, aarch64)
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+      - name: Build the Pis' server and the jumphost's core home configuration
+        run: >-
+          nix build --print-build-logs
+          '.#homeConfigurations.server-pi-aarch64.activationPackage'
+          '.#homeConfigurations.core-pi-aarch64.activationPackage'
 
   nix-darwin:
     name: nix (macOS)
@@ -157,7 +171,7 @@ jobs:
   ci:
     name: CI passed
     if: always()
-    needs: [static, smoke, powershell, nix-linux, nix-darwin]
+    needs: [static, smoke, powershell, nix-linux, nix-linux-arm, nix-darwin]
     runs-on: ubuntu-latest
     steps:
       - name: All required jobs passed

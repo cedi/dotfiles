@@ -5,7 +5,7 @@
 # `mise run ci` runs exactly what GitHub Actions runs (.github/workflows/ci.yml).
 #
 # Not installable via mise, so they must exist on the machine:
-#   fish, stow  (Nix on the Macs, apt install fish stow on Linux)
+#   fish, stow  (Nix on every machine; apt install fish stow in CI)
 
 [tools]
 node = "26.15.1"
@@ -31,7 +31,7 @@ neovim = "0.13.0"
 
 [tasks."lint:shell"]
 description = "shellcheck the install/setup scripts"
-run = "shellcheck install_linux.sh setup_dock.sh setup_macos_defaults.sh nix/bootstrap-darwin.sh .github/scripts/*.sh .githooks/pre-commit"
+run = "shellcheck setup_dock.sh setup_macos_defaults.sh nix/bootstrap-darwin.sh nix/bootstrap-linux.sh .github/scripts/*.sh .githooks/pre-commit"
 
 [tasks."lint:shells"]
 description = "Syntax-check the zsh and bash dotfiles (shellcheck does not cover zsh)"
@@ -158,16 +158,13 @@ run = "gitleaks git . --no-banner --redact"
 description = "Stow into an empty $HOME and start fish, zsh, bash, git, tmux, mise and nvim like a new machine would"
 run = ".github/scripts/smoke.sh"
 
-[tasks."e2e:linux"]
-description = "Run install_linux.sh in a clean Ubuntu container and verify the result (needs docker; arg: preset)"
-run = ".github/scripts/e2e-linux.sh {{arg(name='preset', default='server')}}"
 
 [tasks."hooks:install"]
 description = "Enable the tracked git hooks (.githooks/pre-commit: gitleaks on staged changes) for this clone"
 run = "git config core.hooksPath .githooks && echo 'git hooks enabled: .githooks'"
 
 [tasks.ci]
-description = "Static checks: everything GitHub Actions runs on every PR (smoke and e2e are separate jobs)"
+description = "Static checks: everything GitHub Actions runs on every PR (smoke is a separate job)"
 depends = [
   "lint:shell",
   "lint:shells",
