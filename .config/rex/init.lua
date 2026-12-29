@@ -149,3 +149,22 @@ rex.action({
 -- Remove with `celai addons delete rex answer`, then delete these lines.
 pcall(dofile, "/Users/c.specht/Library/Application Support/celai/rex/answer.lua")
 rex.bind("cmd+shift+a", "celai_answer")
+
+-- ---------------------------------------------------------------------------
+-- tmux (~/.tmux.conf and the files it sources: ~/.config/tmux/basics.conf,
+-- keyremap.conf, theme/cyan.block.tmuxtheme). Migration of 2026-12-12.
+-- Every key keyremap.conf binds is already bound by the section above, with
+-- the same action; by my decision those lines are kept as they are.
+-- keyremap.conf:31-34 (bind -n M-arrows select-pane) stay out, by my decision:
+-- alt+left/right keep moving by word in the shell.
+-- No new bindings.
+
+-- ---------------------------------------------------------------------------
+-- Ghostty (~/.config/ghostty/config). Migration of 2026-12-12.
+-- Its one keybind (line 14, option+backspace sending \x1b\x7f) sends text and
+-- has no Rex counterpart. No new bindings.
+
+-- ---------------------------------------------------------------------------
+-- Alacritty (~/.config/alacritty/alacritty.toml). Migration of 2026-12-12.
+-- It has no [[keyboard.bindings]] and no tabs or splits, so Rex's defaults
+-- cover it. No new bindings.
