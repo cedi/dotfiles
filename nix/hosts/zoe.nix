@@ -45,6 +45,7 @@
       "/System/Applications/System Settings.app"
       { spacer.small = true; }
       "/Applications/Google Chrome.app"
+      "/Applications/needle.app"
       "/Applications/1Password.app"
       { spacer.small = true; }
       "/Applications/Slack.app"

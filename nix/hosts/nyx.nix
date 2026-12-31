@@ -36,6 +36,7 @@
       "/Applications/iStatistica Pro.app"
       { spacer.small = true; }
       "/Applications/Helium.app"
+      "/Applications/needle.app"
       "/Applications/1Password.app"
       "/Applications/Obsidian.app"
       { spacer.small = true; }
