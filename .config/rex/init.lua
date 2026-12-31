@@ -81,7 +81,7 @@ local settings = {
 	{ "interface.active_panes.active_border_animation", "fade" },
 	-- the opacity actions take percent (stored as 0-1)
 	{ "interface.active_panes.active_border_opacity", 30 },
-	{ "interface.inactive_panes.content_opacity", 84 },
+	{ "interface.inactive_panes.content_opacity", 100 },
 	{ "interface.inactive_panes.surface_opacity", 60 },
 	{ "interface.splits_focus.focus_follows_mouse", false },
 	{ "interface.app_icon.show_app_icon", "dock_only" },
