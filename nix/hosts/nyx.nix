@@ -33,17 +33,13 @@
     dock.persistent-apps = [
       "/System/Applications/Apps.app"
       "/System/Applications/System Settings.app"
-      { spacer.small = true; }
       "/Applications/iStatistica Pro.app"
-      "/Applications/Helium.app"
-      "/System/Applications/Music.app"
-      "/Applications/1Password.app"
       { spacer.small = true; }
-      "/Applications/Telegram.app"
-      "/System/Applications/Calendar.app"
+      "/Applications/Helium.app"
+      "/Applications/1Password.app"
       "/Applications/Obsidian.app"
       { spacer.small = true; }
-      "/Applications/Ghostty.app"
+      "/Applications/Rex.app"
       { spacer.small = true; }
     ];
   };

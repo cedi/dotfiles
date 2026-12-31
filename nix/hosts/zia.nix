@@ -8,20 +8,18 @@
   system.defaults.dock.persistent-apps = [
     "/System/Applications/Apps.app"
     "/System/Applications/System Settings.app"
-    { spacer.small = true; }
     "/Applications/iStatistica Pro.app"
+    { spacer.small = true; }
     "/Applications/Helium.app"
-    "/System/Applications/Music.app"
     "/Applications/1Password.app"
+    "/System/Applications/Calendar.app"
+    "/Applications/Obsidian.app"
     { spacer.small = true; }
     "/Applications/Telegram.app"
     "/Applications/WhatsApp.app"
     "/Applications/Signal.app"
-    "/System/Applications/Calendar.app"
-    "/Applications/Obsidian.app"
     { spacer.small = true; }
     "/Applications/Rex.app"
-    "/Applications/T3 Code (Alpha).app"
     { spacer.small = true; }
   ];
 
@@ -42,8 +40,6 @@
   homebrew.masApps = {
     "WhatsApp" = 310633997;
     "Xcode" = 497799835;
-    "GarageBand" = 682658836;
-    "iMovie" = 408981434;
     "Keynote" = 361285480;
     "Numbers" = 361304891;
     "Pages" = 361309726;

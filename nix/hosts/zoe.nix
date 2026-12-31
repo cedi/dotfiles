@@ -7,15 +7,9 @@
   # "uninstall" again (docs/nix-migration.md, phase 4).
   homebrew.onActivation.cleanup = lib.mkForce "none";
 
-  homebrew.casks = [ "grok-build-app" ];
-
   homebrew.masApps = {
     "1Password for Safari" = 1569813296;
-    "GarageBand" = 682658836;
-    "iMovie" = 408981434;
-    "Keynote" = 409183694;
     "Numbers" = 409203825;
-    "Pages" = 409201541;
     "keymapp" = 6472865291;
     "Screens 5" = 1663047912;
     "Remote Desktop Scanner" = 1605485521;
@@ -51,7 +45,6 @@
       "/System/Applications/System Settings.app"
       { spacer.small = true; }
       "/Applications/Google Chrome.app"
-      "/System/Applications/Music.app"
       "/Applications/1Password.app"
       { spacer.small = true; }
       "/Applications/Slack.app"
@@ -61,8 +54,6 @@
       "/Applications/DeskPad.app"
       { spacer.small = true; }
       "/Applications/Rex.app"
-      "/Applications/T3 Code (Nightly).app"
-      "/Applications/Cursor.app"
       { spacer.small = true; }
     ];
   };
