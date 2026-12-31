@@ -1,14 +1,12 @@
 # macOS settings that setup_macos_defaults.sh and setup_dock.sh used to write.
 # What those scripts did that isn't a preference is in setup_macos.sh.
-# Off by default: a host turns it on with dotfiles.macos.enable (phase 2 in
-# docs/nix-migration.md), and sets its own Dock apps
-# (system.defaults.dock.persistent-apps).
+# The workstation profile turns it on (dotfiles.macos.enable), with the same
+# values on every Mac. A host sets its own Dock apps
+# (system.defaults.dock.persistent-apps) and the options below if it must.
 #
 # Typed options where nix-darwin has one; CustomUserPreferences for other keys
 # of an ordinary domain; the activation script below for what neither can
-# express. The defaults are zia's as of 2026-12-21; nyx and zoe override what
-# they have differently (clock seconds, Finder view, screenshot folder, menu
-# bar items, the Spotlight shortcuts).
+# express.
 #
 # Not here, because they aren't preferences: Remote Login, Gatekeeper and
 # FileVault, the computer name (networking.computerName), Touch ID for sudo
@@ -38,20 +36,8 @@ in
 
     controlCenter = lib.mkOption {
       type = lib.types.attrsOf lib.types.int;
-      # zia's. 2 = hidden, 8 = shown when active, 18 = always shown,
-      # 24 = hidden. nix-darwin's controlcenter options are booleans and can't
-      # say "when active".
-      default = {
-        WiFi = 24;
-        Bluetooth = 8;
-        AirDrop = 8;
-        FocusModes = 8;
-        ScreenMirroring = 8;
-        Display = 8;
-        Sound = 18;
-        NowPlaying = 8;
-      };
-      description = "Control Center items in the menu bar (-currentHost com.apple.controlcenter).";
+      default = { };
+      description = "Control Center items in the menu bar (-currentHost com.apple.controlcenter); a host sets only the ones it has differently.";
     };
 
     spotlightShortcuts = lib.mkOption {
@@ -62,6 +48,20 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    # 2 = hidden, 8 = shown when active, 18 = always shown, 24 = hidden.
+    # nix-darwin's controlcenter options are booleans and can't say "when
+    # active".
+    dotfiles.macos.controlCenter = lib.mapAttrs (_: lib.mkDefault) {
+      WiFi = 24;
+      Bluetooth = 8;
+      AirDrop = 8;
+      FocusModes = 8;
+      ScreenMirroring = 8;
+      Display = 8;
+      Sound = 18;
+      NowPlaying = 8;
+    };
+
     system.defaults = {
       NSGlobalDomain = {
         AppleInterfaceStyle = "Dark";
@@ -88,7 +88,7 @@ in
         ShowDayOfWeek = true;
         IsAnalog = false;
         FlashDateSeparators = false;
-        ShowSeconds = lib.mkDefault true;
+        ShowSeconds = true;
       };
 
       finder = {
@@ -97,7 +97,7 @@ in
         ShowStatusBar = true;
         _FXShowPosixPathInTitle = true;
         _FXSortFoldersFirst = true;
-        FXPreferredViewStyle = lib.mkDefault "icnv";
+        FXPreferredViewStyle = "icnv";
         FXEnableExtensionChangeWarning = false;
       };
 
@@ -110,6 +110,7 @@ in
       screencapture = {
         type = "png";
         disable-shadow = true;
+        location = "/Users/${user}/Pictures/Screenshots";
       };
 
       dock = {
@@ -145,7 +146,7 @@ in
         };
         # Photos doesn't open when a camera or phone is connected.
         "com.apple.ImageCapture".disableHotPlug = true;
-        "com.apple.ActivityMonitor".ShowCategory = lib.mkDefault 0;
+        "com.apple.ActivityMonitor".ShowCategory = 0;
         # Accessories connect without asking while the Mac is unlocked.
         "com.apple.security.authorization".allowAccessories = 2;
       };

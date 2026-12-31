@@ -10,14 +10,14 @@ My machines, described by a Nix flake: [nix-darwin](https://github.com/nix-darwi
 
 | Machine     | How it's managed                                                                 |
 | ----------- | -------------------------------------------------------------------------------- |
-| zia, nyx    | nix-darwin + home-manager, profiles `workstation` and `personal`                 |
-| zoe (work)  | nix-darwin + home-manager, profiles `workstation` and `work`                     |
+| zia, nyx    | nix-darwin + home-manager, profile `personal`                                    |
+| work Mac    | a private flake that builds on this one, profile `workstation`                   |
 | Linux boxes | home-manager, via `nix/bootstrap-linux.sh`, run by Buckle (SpechtLabs/homelab)   |
 | Windows     | [windows/README.md](windows/README.md)                                           |
 
 ## A new Mac
 
-1. Add `nix/hosts/<name>.nix` and a `darwinConfigurations.<name>` entry in `flake.nix`. The host file turns on `dotfiles.macos.enable` and `home-manager.users.<user>.dotfiles.links.enable`, and lists its Dock in `system.defaults.dock.persistent-apps` (see `nix/hosts/zia.nix`).
+1. Add `nix/hosts/<name>.nix` and a `darwinConfigurations.<name>` entry in `flake.nix`. The profile (`personal`) brings the apps, config links and macOS defaults; the host file lists the Dock in `system.defaults.dock.persistent-apps` and whatever differs (see `nix/hosts/nyx.nix`).
 2. Clone the repo to `~/.dotfiles` (macOS's own `git` works once the Xcode Command Line Tools are installed).
 3. Run the bootstrap. It asks for sudo once, then installs Nix, builds and activates the Mac's system and sets fish as the login shell:
 
@@ -34,7 +34,7 @@ After that, `sudo darwin-rebuild switch --flake ~/.dotfiles#<name>` applies chan
 
 - **Shell**: fish as the login shell with a modular `conf.d/`, an Oh My Posh prompt, zsh config too.
 - **Editor**: Neovim with LazyVim.
-- **Tools**: globally installed tools come from Nix (`nix/home/packages.nix`, `nix/profiles/*/home.nix`). GUI apps are Homebrew casks declared in nix-darwin, and anything undeclared is uninstalled on the next switch.
+- **Tools**: globally installed tools come from Nix (`nix/profiles/*/home.nix`). GUI apps are Homebrew casks declared in nix-darwin, and anything undeclared is uninstalled on the next switch.
 - **Per-repo toolchains**: mise, from each repo's `.mise.toml`. mise installs nothing globally.
 - **Git-Tool**: packaged in `nix/pkgs/git-tool.nix`, config in `.config/git-tool/git-tool.yml`.
 

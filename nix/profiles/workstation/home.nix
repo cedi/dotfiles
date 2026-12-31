@@ -1,7 +1,39 @@
-# Machines I work at (the Macs): what the Brewfiles and the global mise config
-# used to install.
+# core, plus the tools and config files of the machines I work at (the Macs).
 { lib, pkgs, ... }:
 {
+  imports = [ ../core/home.nix ];
+
+  # Paths that not every Mac links the same way are added by what builds on this
+  # profile.
+  dotfiles.links = {
+    enable = true;
+    paths = [
+      ".azure"
+      ".bash_profile"
+      ".bashrc"
+      ".gitconfig"
+      ".ripgreprc"
+      ".ssh"
+      ".tmux"
+      ".tmux.conf"
+      ".zshenv"
+      ".zshrc"
+
+      ".config/atuin"
+      ".config/bat"
+      ".config/fish"
+      ".config/ghostty"
+      ".config/git-tool"
+      ".config/git/attributes"
+      ".config/git/dyff-diff"
+      ".config/nvim"
+      ".config/oh-my-posh"
+      ".config/rex"
+      ".config/tmux"
+      ".config/zsh.d"
+    ];
+  };
+
   home.packages =
     with pkgs;
     [

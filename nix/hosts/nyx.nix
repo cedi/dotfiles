@@ -1,84 +1,21 @@
-# nyx: Mac Studio (M1 Max), private.
-{ pkgs, user, ... }:
+# nyx: Mac Studio (M1 Max), private: my remote dev workstation, usually without
+# a display. Set up like zia, except for the Dock.
+{ pkgs, ... }:
 {
   # A system package, so nix-darwin copies the app to /Applications/Nix Apps.
   environment.systemPackages = [ pkgs.tailremote ];
 
-  homebrew.casks = [ "synology-drive" ];
-
-  homebrew.masApps = {
-    "1Password for Safari" = 1569813296;
-    "Transporter" = 1450874784;
-  };
-
-  # Phase 2 (docs/nix-migration.md), with nyx's own settings where they
-  # differ from zia's.
-  dotfiles.macos = {
-    enable = true;
-    controlCenter = {
-      WiFi = 18;
-      Bluetooth = 2;
-      AirDrop = 2;
-      FocusModes = 8;
-      ScreenMirroring = 8;
-      Display = 8;
-      Sound = 18;
-      NowPlaying = 8;
-    };
-  };
-  system.defaults = {
-    menuExtraClock.ShowSeconds = false;
-    finder.FXPreferredViewStyle = "clmv";
-    screencapture.location = "/Users/${user}/Pictures/Screenshots";
-    dock.persistent-apps = [
-      "/System/Applications/Apps.app"
-      "/System/Applications/System Settings.app"
-      "/Applications/iStatistica Pro.app"
-      { spacer.small = true; }
-      "/Applications/Helium.app"
-      "/Applications/needle.app"
-      "/Applications/1Password.app"
-      "/Applications/Obsidian.app"
-      { spacer.small = true; }
-      "/Applications/Rex.app"
-      { spacer.small = true; }
-    ];
-  };
-
-  home-manager.users.${user}.dotfiles.links = {
-    enable = true;
-    # stow linked .config/git and .config/kush whole on nyx (zia links their
-    # files), and ~/.claude/settings.json too.
-    paths = [
-      ".azure"
-      ".bash_profile"
-      ".bashrc"
-      ".gitconfig"
-      ".ripgreprc"
-      ".ssh"
-      ".tmux"
-      ".tmux.conf"
-      ".zshenv"
-      ".zshrc"
-
-      ".claude/rules"
-      ".claude/settings.json"
-
-      ".config/atuin"
-      ".config/bat"
-      ".config/ccstatusline/settings.json"
-      ".config/zsh.d"
-      ".config/fish"
-      ".config/ghostty"
-      ".config/git"
-      ".config/git-tool"
-      ".config/kush"
-      ".config/mise"
-      ".config/nvim"
-      ".config/oh-my-posh"
-      ".config/opencode"
-      ".config/rex"
-      ".config/tmux"
-    ];
-  };
+  system.defaults.dock.persistent-apps = [
+    "/System/Applications/Apps.app"
+    "/System/Applications/System Settings.app"
+    "/Applications/iStatistica Pro.app"
+    { spacer.small = true; }
+    "/Applications/Helium.app"
+    "/Applications/needle.app"
+    "/Applications/1Password.app"
+    "/Applications/Obsidian.app"
+    { spacer.small = true; }
+    "/Applications/Rex.app"
+    { spacer.small = true; }
+  ];
 }

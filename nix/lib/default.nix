@@ -1,6 +1,10 @@
 # Builders for the machines. A machine is a host name, a user and a list of
 # profiles; each profile is a directory in nix/profiles/ with an optional
 # darwin.nix (system level, Macs only) and home.nix (home-manager, everywhere).
+# A profile imports the one it builds on, so a machine names only the last one:
+#
+#   core ─┬─ workstation ── personal
+#         └─ server ─────── jumphost
 { inputs, self }:
 let
   inherit (inputs)
@@ -12,7 +16,14 @@ let
   lib = nixpkgs.lib;
 
   profileModules =
-    kind: profiles: lib.filter builtins.pathExists (map (p: ../profiles/${p}/${kind}.nix) profiles);
+    kind: profiles:
+    lib.concatMap (
+      p:
+      # Ignoring an unknown profile would uninstall everything it declares.
+      lib.throwIfNot (builtins.pathExists ../profiles/${p}) "no profile ${p} in nix/profiles" (
+        lib.filter builtins.pathExists [ ../profiles/${p}/${kind}.nix ]
+      )
+    ) profiles;
 
   nixpkgsSettings = {
     nixpkgs.overlays = [ self.overlays.default ];
@@ -45,7 +56,6 @@ in
         nix-homebrew.darwinModules.nix-homebrew
         home-manager.darwinModules.home-manager
         ../darwin
-        ../hosts/${host}.nix
         {
           home-manager = {
             useGlobalPkgs = true;
@@ -66,6 +76,8 @@ in
           };
         }
       ]
+      # A flake that builds on this one brings its host in extraModules.
+      ++ lib.filter builtins.pathExists [ ../hosts/${host}.nix ]
       ++ profileModules "darwin" profiles
       ++ extraModules;
     };
