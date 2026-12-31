@@ -122,7 +122,7 @@ jobs:
       - name: Evaluate every machine
         run: |
           set -euo pipefail
-          for host in zia nyx zoe; do
+          for host in zia nyx; do
             echo "darwinConfigurations.$host: $(nix eval --raw ".#darwinConfigurations.$host.system.drvPath")"
           done
           for home in $(nix eval --json .#homeConfigurations --apply builtins.attrNames | jq -r '.[]'); do

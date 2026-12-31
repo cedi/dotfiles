@@ -1,2 +1,4 @@
-# Linux servers and Raspberry Pis: the shared set in nix/home is all they need.
-_: { }
+# core, for Linux servers and Raspberry Pis, which need nothing more.
+_: {
+  imports = [ ../core/home.nix ];
+}

@@ -145,10 +145,8 @@ rex.action({
 	end,
 })
 
--- celai answer add-on (live test of feat/rex-answer-addon, 2026-12-11).
--- Remove with `celai addons delete rex answer`, then delete these lines.
-pcall(dofile, "/Users/c.specht/Library/Application Support/celai/rex/answer.lua")
-rex.bind("cmd+shift+a", "celai_answer")
+-- Bindings only one machine has, from outside this repo. No such file, no error.
+pcall(dofile, os.getenv("HOME") .. "/.config/rex-local.lua")
 
 -- ---------------------------------------------------------------------------
 -- tmux (~/.tmux.conf and the files it sources: ~/.config/tmux/basics.conf,

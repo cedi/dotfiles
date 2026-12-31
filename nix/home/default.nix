@@ -1,6 +1,7 @@
-# Every machine, Mac and Linux. The config files are linked by stow, or by
-# links.nix on a host that has moved off stow (phase 2). No programs.* module
-# is enabled: each would write its own copy of a config file the repo has.
+# Every machine, Mac and Linux: the user, and the dotfiles.links option. The
+# tools are in the profiles. The config files are linked by links.nix on the
+# Macs and by stow on the Linux boxes. No programs.* module is enabled: each
+# would write its own copy of a config file the repo has.
 {
   lib,
   pkgs,
@@ -8,10 +9,7 @@
   ...
 }:
 {
-  imports = [
-    ./packages.nix
-    ./links.nix
-  ];
+  imports = [ ./links.nix ];
 
   home.username = user;
   home.homeDirectory = lib.mkDefault (

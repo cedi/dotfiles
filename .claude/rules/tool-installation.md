@@ -4,11 +4,12 @@ Tools are installed declaratively, never ad hoc. Which mechanism applies
 depends on the tool's scope:
 
 - **Needed globally** (on PATH everywhere, every machine of a kind): add it to
-  the Nix flake in `~/.dotfiles`. Use `nix/home/packages.nix` for every
-  machine, `nix/profiles/<profile>/home.nix` for a profile (workstation, work,
-  server), or `nix/hosts/<host>.nix` for one Mac. Apply it on a Mac with
-  `sudo darwin-rebuild switch --flake ~/.dotfiles#<host>`; on a Linux box,
-  Buckle applies it once SpechtLabs/homelab pins the commit.
+  the Nix flake in `~/.dotfiles`. Use `nix/profiles/core/home.nix` for every
+  machine, `nix/profiles/<profile>/home.nix` for a profile (workstation is
+  every Mac; personal is zia and nyx; server), or `nix/hosts/<host>.nix` for
+  one Mac. Work-only tools go in the private `~/.dotfiles.work` flake. Apply it
+  on a Mac with `sudo darwin-rebuild switch --flake ~/.dotfiles#<host>`; on a
+  Linux box, Buckle applies it once SpechtLabs/homelab pins the commit.
 - **GUI app on a Mac**: a Homebrew cask in the matching nix-darwin
   `darwin.nix` or host file, never `brew install --cask`. nixpkgs has the app
   and it doesn't need `/Applications` or a system extension? Then prefer the

@@ -35,40 +35,27 @@
       overlays.default = import ./nix/pkgs;
 
       # mkDarwin / mkHome, exported so a private flake can build on top of this
-      # one (the Celonis-only bits of zoe must not land in this public repo).
+      # one: my work Mac is the workstation profile plus a private flake.
       lib = mk;
 
       darwinConfigurations = {
         zia = mk.mkDarwin {
           host = "zia";
           user = "cedi";
-          profiles = [
-            "workstation"
-            "personal"
-          ];
+          profiles = [ "personal" ];
         };
         nyx = mk.mkDarwin {
           host = "nyx";
           user = "cedi";
-          profiles = [
-            "workstation"
-            "personal"
-          ];
-        };
-        zoe = mk.mkDarwin {
-          host = "zoe";
-          user = "c.specht";
-          profiles = [
-            "workstation"
-            "work"
-          ];
+          profiles = [ "personal" ];
         };
       };
 
       # Linux boxes: home-manager on Debian / Ubuntu, one configuration per
       # <preset>-<user>-<arch>, the names nix/bootstrap-linux.sh builds from
       # (SpechtLabs/homelab's dotfiles module passes the preset and user).
-      #   server: every box; core: adds Kubernetes and git-tool (the jumphost).
+      # The preset `core` (adds Kubernetes and git-tool) is the jumphost profile;
+      # homelab knows it by the older name.
       homeConfigurations = nixpkgs.lib.listToAttrs (
         nixpkgs.lib.mapCartesianProduct
           (
@@ -81,7 +68,7 @@
               mk.mkHome {
                 system = "${arch}-linux";
                 inherit user;
-                profiles = [ "server" ] ++ nixpkgs.lib.optional (preset == "core") "core";
+                profiles = [ (if preset == "core" then "jumphost" else "server") ];
               }
             )
           )

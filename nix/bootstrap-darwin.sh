@@ -5,11 +5,15 @@
 # Runs as root and detached from the terminal, so it can finish unattended
 # after a single password prompt:
 #
-#   sudo -v && (sudo nohup /bin/bash ~/.dotfiles/nix/bootstrap-darwin.sh <host> <user> [--zscaler] \
+#   sudo -v && (sudo nohup /bin/bash ~/.dotfiles/nix/bootstrap-darwin.sh <host> <user> \
 #     > ~/nix-bootstrap.log 2>&1 < /dev/null &)
 #
-# --zscaler (zoe): build a CA bundle with the Zscaler root from the System
-# keychain, so Nix can reach the binary caches through TLS interception.
+# Options, after <user>:
+#   --flake <dir>       the checkout that has the Mac's configuration, if it
+#                       isn't ~/.dotfiles
+#   --ca-bundle <file>  write the System keychain's CA roots to <file> and have
+#                       Nix use it, for a network that intercepts TLS. The
+#                       configuration must set nix.settings.ssl-cert-file to it.
 #
 # Re-running is safe: finished steps are skipped.
 set -euo pipefail
@@ -17,10 +21,21 @@ trap '' HUP
 
 HOST="${1:?host}"
 USER_NAME="${2:?user}"
-CA_BUNDLE=""
-[[ "${3:-}" == "--zscaler" ]] && CA_BUNDLE=/etc/nix/ca-bundle-zscaler.pem # path also in nix/hosts/zoe.nix
 USER_HOME="/Users/$USER_NAME"
 FLAKE="$USER_HOME/.dotfiles"
+CA_BUNDLE=""
+shift 2
+while (($#)); do
+  case "$1" in
+    --flake) FLAKE="${2:?--flake needs a directory}" ;;
+    --ca-bundle) CA_BUNDLE="${2:?--ca-bundle needs a file}" ;;
+    *)
+      echo "unknown option: $1" >&2
+      exit 1
+      ;;
+  esac
+  shift 2
+done
 SYSTEM_LINK="/tmp/nix-bootstrap-$HOST-system"
 BASE_PATH="/nix/var/nix/profiles/default/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 export NIX_CONFIG="experimental-features = nix-command flakes"
@@ -47,8 +62,8 @@ test -d "$FLAKE" && test -f "$FLAKE/flake.nix"
 as_user git -C "$FLAKE" log --oneline -1
 
 if [[ -n "$CA_BUNDLE" ]]; then
-  log "CA bundle with the System keychain's roots (Zscaler) at $CA_BUNDLE"
-  mkdir -p /etc/nix
+  log "CA bundle with the System keychain's roots at $CA_BUNDLE"
+  mkdir -p "$(dirname "$CA_BUNDLE")"
   security find-certificate -a -p /Library/Keychains/System.keychain \
     /System/Library/Keychains/SystemRootCertificates.keychain >"$CA_BUNDLE"
   grep -c 'BEGIN CERTIFICATE' "$CA_BUNDLE"
@@ -76,7 +91,7 @@ echo "system: $SYSTEM"
 
 log "moving aside the /etc files nix-darwin takes over"
 # nix.custom.conf is the installer's record of its flags (here only
-# --ssl-cert-file, which nix/hosts/zoe.nix sets too); nix-darwin refuses to
+# --ssl-cert-file, which the configuration sets too); nix-darwin refuses to
 # activate while it exists.
 for f in /etc/bashrc /etc/zshrc /etc/zprofile /etc/zshenv /etc/shells /etc/nix/nix.conf /etc/nix/nix.custom.conf /etc/pam.d/sudo_local; do
   if [[ -e "$f" && ! -L "$f" ]]; then

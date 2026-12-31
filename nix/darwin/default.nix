@@ -1,5 +1,5 @@
 # Every Mac: Nix itself, Homebrew, shells, fonts and the user. macos.nix
-# writes the macOS defaults and the Dock on hosts that turn it on.
+# writes the macOS defaults and the Dock on Macs that turn it on.
 {
   pkgs,
   host,
