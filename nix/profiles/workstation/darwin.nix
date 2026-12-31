@@ -17,6 +17,7 @@ _: {
     "yubico-authenticator" # no macOS build in nixpkgs
     "raspberry-pi-imager" # no macOS build in nixpkgs
     "spechtlabs/tap/kush"
+    "spechtlabs/tap/needle"
   ];
 
   # Not rex-app: Rex updates itself, and handing an installed Rex.app to
