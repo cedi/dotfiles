@@ -134,5 +134,8 @@
       gnutls
       iproute2mac
       nightlight
+
+      # For the rare time neovim isn't enough. Its CLI is `zeditor`.
+      zed-editor
     ];
 }

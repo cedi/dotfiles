@@ -6,7 +6,6 @@ _: {
     "codex"
     "synology-drive"
     "tailscale-app" # network extension; nixpkgs only has the CLI and daemon
-    "visual-studio-code"
     "spechtlabs/tap/unifi-cli"
     "spechtlabs/tap/jacket"
   ];

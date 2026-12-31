@@ -128,10 +128,10 @@ properties:
 
     - resource: Microsoft.WinGet.DSC/WinGetPackage
       directives:
-        description: Install VSCode
+        description: Install Zed
         allowPrerelease: false
       settings:
-        id: Microsoft.VisualStudioCode
+        id: ZedIndustries.Zed
         source: winget
 
     - resource: Microsoft.WinGet.DSC/WinGetPackage

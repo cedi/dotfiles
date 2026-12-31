@@ -1,6 +1,7 @@
 # What every Mac gets on top of nix/darwin: apps, macOS defaults and the Dock's
-# settings. GUI apps stay casks for now; moving the ones nixpkgs packages well
-# (ghostty-bin, obsidian, raycast, slack, …) is a later step.
+# settings. Most GUI apps are still casks (Zed isn't: it's in home.nix); moving
+# the ones nixpkgs packages well (ghostty-bin, obsidian, raycast, slack, …) is a
+# later step.
 _: {
   dotfiles.macos.enable = true;
 
