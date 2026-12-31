@@ -40,7 +40,6 @@ _: {
     "telegram"
     "slack"
     "bruno"
-    "cursor"
     "inkscape"
     "yubico-authenticator" # no macOS build in nixpkgs
     "raspberry-pi-imager" # no macOS build in nixpkgs

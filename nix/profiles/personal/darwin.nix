@@ -4,7 +4,6 @@ _: {
 
   homebrew.casks = [
     "codex"
-    "grok-build-app"
     "synology-drive"
     "tailscale-app" # network extension; nixpkgs only has the CLI and daemon
     "visual-studio-code"
