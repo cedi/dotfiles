@@ -1,6 +1,9 @@
 # nyx: Mac Studio (M1 Max), private.
-{ user, ... }:
+{ pkgs, user, ... }:
 {
+  # A system package, so nix-darwin copies the app to /Applications/Nix Apps.
+  environment.systemPackages = [ pkgs.tailremote ];
+
   homebrew.casks = [ "synology-drive" ];
 
   homebrew.masApps = {

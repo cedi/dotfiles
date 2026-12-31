@@ -110,7 +110,9 @@
         {
           inherit (pkgs) git-tool sigil mmdr;
         }
-        // nixpkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin { inherit (pkgs) gnu-prefixed; }
+        // nixpkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
+          inherit (pkgs) gnu-prefixed tailremote;
+        }
       );
 
       formatter = forAllSystems (system: nixpkgs.legacyPackages.${system}.nixfmt);

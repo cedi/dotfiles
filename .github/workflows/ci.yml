@@ -158,7 +158,7 @@ jobs:
       - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
 
       - name: Build nix/pkgs
-        run: nix build --print-build-logs .#git-tool .#sigil .#mmdr .#gnu-prefixed
+        run: nix build --print-build-logs .#git-tool .#sigil .#mmdr .#gnu-prefixed .#tailremote
 
       # What `darwin-rebuild build --flake .#zia` builds, without activating it.
       - name: Build zia's system
